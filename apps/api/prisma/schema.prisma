@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  PSICOLOGO
+  ATENDENTE
+}
+
+enum UserStatus {
+  ATIVO
+  INATIVO
+  BLOQUEADO
+}
+
+enum PatientStatus {
+  ATIVO
+  INATIVO
+}
+
+enum AppointmentStatus {
+  AGENDADO
+  CONFIRMADO
+  CANCELADO
+  REALIZADO
+  FALTOU
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role
+  status       UserStatus @default(ATIVO)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  psychologist          Psychologist?
+  confirmedAppointments Appointment[]
+  auditLogs             AuditLog[]
+}
+
+model Psychologist {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  crp       String   @unique
+  specialty String?
+  phone     String?
+  bio       String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  patients     Patient[]
+  appointments Appointment[]
+}
+
+model Patient {
+  id             Int           @id @default(autoincrement())
+  name           String
+  email          String?
+  phone          String?
+  birthDate      DateTime?     @db.Date
+  status         PatientStatus @default(ATIVO)
+  psychologistId Int
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  psychologist Psychologist  @relation(fields: [psychologistId], references: [id])
+  appointments Appointment[]
+
+  @@index([psychologistId])
+}
+
+model Appointment {
+  id             Int               @id @default(autoincrement())
+  patientId      Int
+  psychologistId Int
+  startsAt       DateTime
+  endsAt         DateTime
+  status         AppointmentStatus @default(AGENDADO)
+  notes          String?           @db.Text
+  confirmedById  Int?
+  confirmedAt    DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  patient      Patient      @relation(fields: [patientId], references: [id])
+  psychologist Psychologist @relation(fields: [psychologistId], references: [id])
+  confirmedBy  User?        @relation(fields: [confirmedById], references: [id])
+
+  @@index([psychologistId, startsAt])
+  @@index([patientId])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  entity    String
+  entityId  Int?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}

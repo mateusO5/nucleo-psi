@@ -1,0 +1,20 @@
+{
+  "name": "nucleo-psi",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w @nucleopsi/api\" \"npm run dev -w @nucleopsi/web\"",
+    "dev:api": "npm run dev -w @nucleopsi/api",
+    "dev:web": "npm run dev -w @nucleopsi/web",
+    "build": "npm run build --workspaces",
+    "lint": "oxlint",
+    "test": "npm run test --workspaces",
+    "db:migrate": "npm run db:migrate -w @nucleopsi/api",
+    "db:seed": "npm run db:seed -w @nucleopsi/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "oxlint": "^1.88.0"
+  }
+}
