@@ -105,10 +105,10 @@ Cada tarefa deve terminar com build/lint/testes verdes.
 5. [x] **Vitest:** configurar nos dois apps, com teste de fumaça em cada.
 
 ### Fase 2 — Autenticação e autorização
-6. **Auth na API:** `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`; JWT em cookie httpOnly; bloqueio de inativos/bloqueados; rate limit no login.
-7. **Middlewares:** `requireAuth` e `requireRole`; testes de integração (perfis × rotas).
-8. **Auditoria (infra):** serviço `audit.log()` e registro de login/logout.
-9. **Front – base:** layout, roteamento (React Router), cliente HTTP com credenciais, contexto de autenticação, rotas protegidas por perfil, tela de login, componentes UI base (botão, input, tabela, badge, toast, modal).
+6. [x] **Auth na API:** `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`; JWT em cookie httpOnly; bloqueio de inativos/bloqueados; rate limit no login.
+7. [x] **Middlewares:** `requireAuth` e `requireRole`; testes de integração (perfis × rotas).
+8. [x] **Auditoria (infra):** serviço `audit.log()` e registro de login/logout.
+9. [x] **Front – base:** layout, roteamento (React Router), cliente HTTP com credenciais, contexto de autenticação, rotas protegidas por perfil, tela de login, componentes UI base (botão, input, tabela, badge, toast, modal).
 
 ### Fase 3 — Administração
 10. **API de usuários:** CRUD, alteração de perfil e situação, regra do último admin; auditoria.
