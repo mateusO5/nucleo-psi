@@ -146,7 +146,7 @@ describe('/users e /dashboard', () => {
   })
 
   describe('PATCH /users/:id', () => {
-    it('altera perfil e situação e audita', async () => {
+    it('altera situação e audita os campos sem registrar valores pessoais', async () => {
       const res = await request(app)
         .patch('/users/2')
         .set('Cookie', as(admin))
@@ -158,9 +158,10 @@ describe('/users e /dashboard', () => {
           userId: 1,
           action: 'USER_UPDATE',
           entityId: 2,
-          details: { status: 'BLOQUEADO', passwordChanged: false },
+          details: { changedFields: ['status'], passwordChanged: false },
         }),
       )
+      expect(JSON.stringify(auditMock.mock.calls[0][0])).not.toContain('BLOQUEADO')
     })
 
     it('criptografa nova senha e não a registra na auditoria', async () => {
@@ -174,6 +175,13 @@ describe('/users e /dashboard', () => {
 
     it('usuário inexistente retorna 404', async () => {
       expect((await request(app).patch('/users/999').set('Cookie', as(admin)).send({ name: 'X' })).status).toBe(404)
+    })
+
+    it('rejeita atualização sem campos', async () => {
+      const res = await request(app).patch('/users/2').set('Cookie', as(admin)).send({})
+      expect(res.status).toBe(400)
+      expect(res.body.code).toBe('EMPTY_UPDATE')
+      expect(prismaMock.user.update).not.toHaveBeenCalled()
     })
 
     it('e-mail já usado por outro usuário retorna 409', async () => {

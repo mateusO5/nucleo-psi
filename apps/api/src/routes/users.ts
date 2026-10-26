@@ -101,7 +101,7 @@ export function createUsersRouter() {
       action: 'USER_CREATE',
       entity: 'User',
       entityId: user.id,
-      details: { email: user.email, role: user.role },
+      details: { role: user.role },
     })
     res.status(201).json({ user })
   })
@@ -109,6 +109,9 @@ export function createUsersRouter() {
   router.patch('/:id', async (req, res) => {
     const id = idSchema.parse(req.params.id)
     const { password, ...changes } = updateSchema.parse(req.body)
+    if (Object.keys(changes).length === 0 && !password) {
+      throw new HttpError(400, 'EMPTY_UPDATE', 'Informe ao menos um campo para atualizar')
+    }
 
     const current = await prisma.user.findUnique({ where: { id } })
     if (!current) throw new HttpError(404, 'NOT_FOUND', 'Usuário não encontrado')
@@ -131,13 +134,15 @@ export function createUsersRouter() {
       select: publicFields,
     })
 
-    // Nunca registra a senha na auditoria, apenas o fato de ter sido alterada.
     await audit({
       userId: req.user!.id,
       action: 'USER_UPDATE',
       entity: 'User',
       entityId: id,
-      details: { ...changes, passwordChanged: Boolean(password) },
+      details: {
+        changedFields: Object.keys(changes),
+        passwordChanged: Boolean(password),
+      },
     })
     res.json({ user })
   })

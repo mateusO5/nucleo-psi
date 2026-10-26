@@ -89,6 +89,18 @@ export type AppointmentsResponse = {
   pageSize: number
 }
 
+export type AuditEntry = {
+  id: number
+  userId: number | null
+  action: string
+  entity: string
+  entityId: number | null
+  createdAt: string
+  user: { name: string; email: string } | null
+}
+
+export type AuditResponse = { items: AuditEntry[]; total: number; page: number; pageSize: number }
+
 export type DashboardData = {
   users: Record<UserStatus, number>
   activePatients: number

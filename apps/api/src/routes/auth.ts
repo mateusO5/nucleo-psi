@@ -9,7 +9,7 @@ import { COOKIE_NAME, requireAuth, signToken } from '../middlewares/auth.js'
 import { HttpError } from '../middlewares/error-handler.js'
 
 const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().toLowerCase().email(),
   password: z.string().min(1),
 })
 

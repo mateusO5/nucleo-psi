@@ -10,6 +10,7 @@ type NavItem = { to: string; label: string; roles?: Role[] }
 const navItems: NavItem[] = [
   { to: '/', label: 'Início' },
   { to: '/usuarios', label: 'Usuários', roles: ['ADMIN'] },
+  { to: '/auditoria', label: 'Auditoria', roles: ['ADMIN'] },
   { to: '/psicologos', label: 'Psicólogos', roles: ['ADMIN', 'ATENDENTE'] },
   { to: '/meu-perfil', label: 'Meu perfil', roles: ['PSICOLOGO'] },
   { to: '/pacientes', label: 'Pacientes', roles: ['ADMIN', 'ATENDENTE', 'PSICOLOGO'] },
@@ -33,10 +34,10 @@ export function Layout() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-        <div className="flex items-center gap-8">
+      <header className="flex flex-col gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
           <span className="text-lg font-semibold text-teal-700">NúcleoPsi</span>
-          <nav className="flex gap-4">
+          <nav className="flex flex-wrap gap-x-4 gap-y-2">
             {visibleItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -51,7 +52,7 @@ export function Layout() {
             ))}
           </nav>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center justify-between gap-4 sm:justify-end">
           <span className="text-sm text-slate-600">
             {user?.name} · {user && roleLabels[user.role]}
           </span>

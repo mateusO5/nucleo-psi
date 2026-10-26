@@ -128,8 +128,8 @@ Cada tarefa deve terminar com build/lint/testes verdes.
 20. [x] **Front – área do psicólogo:** meus pacientes, minha agenda, confirmar/registrar realizado ou falta.
 
 ### Fase 6 — Auditoria e acabamento
-21. **Auditoria completa:** garantir registro em todas as operações relevantes; endpoint de consulta com filtros.
-22. **Front – auditoria:** tela filtrável (somente admin).
-23. **Refinamento de UX:** estados vazios/carregando/erro, responsividade, acessibilidade, navegação por perfil.
-24. **Segurança e QA:** revisão de permissões, headers de segurança (helmet), validação de entradas, teste E2E do fluxo principal.
-25. **Documentação:** README (setup, variáveis de ambiente, scripts, usuários de demonstração) e roteiro de demonstração dos critérios de sucesso.
+21. [x] **Auditoria completa:** garantir registro em todas as operações relevantes; endpoint de consulta com filtros.
+22. [x] **Front – auditoria:** tela filtrável (somente admin).
+23. [x] **Refinamento de UX:** estados vazios/carregando/erro, responsividade, acessibilidade, navegação por perfil.
+24. [x] **Segurança e QA:** revisão de permissões, headers de segurança (helmet), validação de entradas, teste E2E do fluxo principal.
+25. [x] **Documentação:** README (setup, variáveis de ambiente, scripts, usuários de demonstração) e roteiro de demonstração dos critérios de sucesso.
