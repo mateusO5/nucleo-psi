@@ -111,9 +111,9 @@ Cada tarefa deve terminar com build/lint/testes verdes.
 9. [x] **Front – base:** layout, roteamento (React Router), cliente HTTP com credenciais, contexto de autenticação, rotas protegidas por perfil, tela de login, componentes UI base (botão, input, tabela, badge, toast, modal).
 
 ### Fase 3 — Administração
-10. **API de usuários:** CRUD, alteração de perfil e situação, regra do último admin; auditoria.
-11. **Front – gestão de usuários:** listagem com busca/filtro/paginação, formulário, alteração de situação.
-12. **Painel administrativo:** endpoint de indicadores e dashboard.
+10. [x] **API de usuários:** CRUD, alteração de perfil e situação, regra do último admin; auditoria.
+11. [x] **Front – gestão de usuários:** listagem com busca/filtro/paginação, formulário, alteração de situação.
+12. [x] **Painel administrativo:** endpoint de indicadores e dashboard.
 
 ### Fase 4 — Cadastros
 13. **API de psicólogos:** CRUD (admin), edição do próprio perfil, consulta para atendente.
