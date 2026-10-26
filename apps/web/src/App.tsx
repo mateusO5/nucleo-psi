@@ -4,6 +4,9 @@ import { Layout } from './components/layout/Layout'
 import ForbiddenPage from './pages/ForbiddenPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
+import PatientsPage from './pages/patients/PatientsPage'
+import PsychologistProfilePage from './pages/psychologists/PsychologistProfilePage'
+import PsychologistsPage from './pages/psychologists/PsychologistsPage'
 import UsersPage from './pages/users/UsersPage'
 
 // Rotas de cada perfil entram dentro de <ProtectedRoute roles={[...]} /> nas próximas fases.
@@ -17,6 +20,15 @@ export default function App() {
           <Route path="acesso-negado" element={<ForbiddenPage />} />
           <Route element={<ProtectedRoute roles={['ADMIN']} />}>
             <Route path="usuarios" element={<UsersPage />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['ADMIN', 'ATENDENTE']} />}>
+            <Route path="psicologos" element={<PsychologistsPage />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['PSICOLOGO']} />}>
+            <Route path="meu-perfil" element={<PsychologistProfilePage />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['ADMIN', 'ATENDENTE', 'PSICOLOGO']} />}>
+            <Route path="pacientes" element={<PatientsPage />} />
           </Route>
         </Route>
       </Route>

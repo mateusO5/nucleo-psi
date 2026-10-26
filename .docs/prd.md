@@ -116,10 +116,10 @@ Cada tarefa deve terminar com build/lint/testes verdes.
 12. [x] **Painel administrativo:** endpoint de indicadores e dashboard.
 
 ### Fase 4 — Cadastros
-13. **API de psicólogos:** CRUD (admin), edição do próprio perfil, consulta para atendente.
-14. **Front – psicólogos:** listagem, detalhe, formulário e tela "Meu perfil".
-15. **API de pacientes:** CRUD, ativar/inativar, vínculo ao psicólogo; filtro de escopo por perfil (psicólogo só os seus); testes de acesso não autorizado.
-16. **Front – pacientes:** listagem, formulário, vínculo, ativação/inativação.
+13. [x] **API de psicólogos:** CRUD (admin), edição do próprio perfil, consulta para atendente.
+14. [x] **Front – psicólogos:** listagem, detalhe, formulário e tela "Meu perfil".
+15. [x] **API de pacientes:** CRUD, ativar/inativar, vínculo ao psicólogo; filtro de escopo por perfil (psicólogo só os seus); testes de acesso não autorizado.
+16. [x] **Front – pacientes:** listagem, formulário, vínculo, ativação/inativação.
 
 ### Fase 5 — Agenda
 17. **API de agendamentos:** CRUD, validação de conflito de horário, regras de paciente ativo e escopo por perfil.

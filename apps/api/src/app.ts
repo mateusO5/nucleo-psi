@@ -6,6 +6,8 @@ import { env } from './config/env.js'
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js'
 import { createAuthRouter } from './routes/auth.js'
 import { createDashboardRouter } from './routes/dashboard.js'
+import { createPatientsRouter } from './routes/patients.js'
+import { createPsychologistsRouter } from './routes/psychologists.js'
 import { createUsersRouter } from './routes/users.js'
 
 export function createApp() {
@@ -22,6 +24,8 @@ export function createApp() {
 
   app.use('/auth', createAuthRouter())
   app.use('/users', createUsersRouter())
+  app.use('/psychologists', createPsychologistsRouter())
+  app.use('/patients', createPatientsRouter())
   app.use('/dashboard', createDashboardRouter())
 
   app.use(notFoundHandler)

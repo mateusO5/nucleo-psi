@@ -11,6 +11,7 @@ const { prismaMock, auditMock } = vi.hoisted(() => ({
       update: vi.fn(),
       groupBy: vi.fn(),
     },
+    psychologist: { findUnique: vi.fn() },
     patient: { count: vi.fn() },
     appointment: { count: vi.fn() },
   },
@@ -36,6 +37,7 @@ const as = (user: TestUser) => `token=${signToken(user.id)}`
 describe('/users e /dashboard', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    prismaMock.psychologist.findUnique.mockReset()
     users = [admin, psicologo]
     // Resolve tanto a busca por id (sessão e alvo) quanto por e-mail (conflito).
     prismaMock.user.findUnique.mockImplementation(async ({ where }) =>
@@ -131,6 +133,16 @@ describe('/users e /dashboard', () => {
       const res = await request(app).post('/users').set('Cookie', as(admin)).send({ ...body, password: '123' })
       expect(res.status).toBe(400)
     })
+
+    it('direciona criação de psicólogo para o cadastro completo', async () => {
+      const res = await request(app)
+        .post('/users')
+        .set('Cookie', as(admin))
+        .send({ ...body, role: 'PSICOLOGO' })
+      expect(res.status).toBe(409)
+      expect(res.body.code).toBe('PSYCHOLOGIST_PROFILE_REQUIRED')
+      expect(prismaMock.user.create).not.toHaveBeenCalled()
+    })
   })
 
   describe('PATCH /users/:id', () => {
@@ -138,7 +150,7 @@ describe('/users e /dashboard', () => {
       const res = await request(app)
         .patch('/users/2')
         .set('Cookie', as(admin))
-        .send({ role: 'ATENDENTE', status: 'BLOQUEADO' })
+        .send({ status: 'BLOQUEADO' })
 
       expect(res.status).toBe(200)
       expect(auditMock).toHaveBeenCalledWith(
@@ -146,7 +158,7 @@ describe('/users e /dashboard', () => {
           userId: 1,
           action: 'USER_UPDATE',
           entityId: 2,
-          details: { role: 'ATENDENTE', status: 'BLOQUEADO', passwordChanged: false },
+          details: { status: 'BLOQUEADO', passwordChanged: false },
         }),
       )
     })
@@ -182,8 +194,21 @@ describe('/users e /dashboard', () => {
 
     it('permite rebaixar administrador quando há outro ativo', async () => {
       prismaMock.user.count.mockResolvedValue(1)
-      const res = await request(app).patch('/users/1').set('Cookie', as(admin)).send({ role: 'PSICOLOGO' })
+      const res = await request(app).patch('/users/1').set('Cookie', as(admin)).send({ role: 'ATENDENTE' })
       expect(res.status).toBe(200)
+    })
+
+    it('exige cadastro do perfil antes de atribuir o papel de psicólogo', async () => {
+      prismaMock.psychologist.findUnique.mockResolvedValue(null)
+      const res = await request(app).patch('/users/1').set('Cookie', as(admin)).send({ role: 'PSICOLOGO' })
+      expect(res.status).toBe(409)
+      expect(res.body.code).toBe('PSYCHOLOGIST_PROFILE_REQUIRED')
+    })
+
+    it('impede remover o papel de uma conta com perfil de psicólogo', async () => {
+      const res = await request(app).patch('/users/2').set('Cookie', as(admin)).send({ role: 'ATENDENTE' })
+      expect(res.status).toBe(409)
+      expect(res.body.code).toBe('PSYCHOLOGIST_ROLE_LOCKED')
     })
 
     it('alterar só o nome do último admin é permitido', async () => {

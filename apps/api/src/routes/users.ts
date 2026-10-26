@@ -86,6 +86,9 @@ export function createUsersRouter() {
 
   router.post('/', async (req, res) => {
     const { password, ...data } = createSchema.parse(req.body)
+    if (data.role === 'PSICOLOGO') {
+      throw new HttpError(409, 'PSYCHOLOGIST_PROFILE_REQUIRED', 'Cadastre o psicólogo pela tela de Psicólogos')
+    }
     await assertEmailAvailable(data.email)
 
     const user = await prisma.user.create({
@@ -111,6 +114,15 @@ export function createUsersRouter() {
     if (!current) throw new HttpError(404, 'NOT_FOUND', 'Usuário não encontrado')
 
     await assertNotLastAdmin(current, changes)
+    if (current.role === 'PSICOLOGO' && changes.role && changes.role !== 'PSICOLOGO') {
+      throw new HttpError(409, 'PSYCHOLOGIST_ROLE_LOCKED', 'Altere o perfil do psicólogo pela gestão de psicólogos')
+    }
+    if (changes.role === 'PSICOLOGO' && current.role !== 'PSICOLOGO') {
+      const psychologist = await prisma.psychologist.findUnique({ where: { userId: id } })
+      if (!psychologist) {
+        throw new HttpError(409, 'PSYCHOLOGIST_PROFILE_REQUIRED', 'Cadastre o psicólogo pela tela de Psicólogos')
+      }
+    }
     if (changes.email && changes.email !== current.email) await assertEmailAvailable(changes.email)
 
     const user = await prisma.user.update({

@@ -57,7 +57,12 @@ export function UserForm({ user, onSaved, onCancel }: Props) {
         onChange={(e) => setPassword(e.target.value)}
         required={!user}
       />
-      <Select label="Perfil" options={roleOptions} value={role} onChange={(e) => setRole(e.target.value as Role)} />
+      <Select
+        label="Perfil"
+        options={roleOptions.filter((option) => option.value !== 'PSICOLOGO' || user?.role === 'PSICOLOGO')}
+        value={role}
+        onChange={(e) => setRole(e.target.value as Role)}
+      />
       {user && (
         <Select
           label="Situação"

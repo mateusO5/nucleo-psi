@@ -10,6 +10,9 @@ type NavItem = { to: string; label: string; roles?: Role[] }
 const navItems: NavItem[] = [
   { to: '/', label: 'Início' },
   { to: '/usuarios', label: 'Usuários', roles: ['ADMIN'] },
+  { to: '/psicologos', label: 'Psicólogos', roles: ['ADMIN', 'ATENDENTE'] },
+  { to: '/meu-perfil', label: 'Meu perfil', roles: ['PSICOLOGO'] },
+  { to: '/pacientes', label: 'Pacientes', roles: ['ADMIN', 'ATENDENTE', 'PSICOLOGO'] },
 ]
 
 export function Layout() {
