@@ -13,6 +13,8 @@ const navItems: NavItem[] = [
   { to: '/psicologos', label: 'Psicólogos', roles: ['ADMIN', 'ATENDENTE'] },
   { to: '/meu-perfil', label: 'Meu perfil', roles: ['PSICOLOGO'] },
   { to: '/pacientes', label: 'Pacientes', roles: ['ADMIN', 'ATENDENTE', 'PSICOLOGO'] },
+  { to: '/agenda', label: 'Agenda', roles: ['ADMIN', 'ATENDENTE', 'PSICOLOGO'] },
+  { to: '/minha-agenda', label: 'Minha área', roles: ['PSICOLOGO'] },
 ]
 
 export function Layout() {

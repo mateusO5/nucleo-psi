@@ -122,10 +122,10 @@ Cada tarefa deve terminar com build/lint/testes verdes.
 16. [x] **Front – pacientes:** listagem, formulário, vínculo, ativação/inativação.
 
 ### Fase 5 — Agenda
-17. **API de agendamentos:** CRUD, validação de conflito de horário, regras de paciente ativo e escopo por perfil.
-18. **API de confirmação:** transições de status e restrição ao psicólogo responsável; testes das transições.
-19. **Front – agenda:** visão dia/semana, filtros por psicólogo/paciente, criação/reagendamento/cancelamento.
-20. **Front – área do psicólogo:** meus pacientes, minha agenda, confirmar/registrar realizado ou falta.
+17. [x] **API de agendamentos:** CRUD, validação de conflito de horário, regras de paciente ativo e escopo por perfil.
+18. [x] **API de confirmação:** transições de status e restrição ao psicólogo responsável; testes das transições.
+19. [x] **Front – agenda:** visão dia/semana, filtros por psicólogo/paciente, criação/reagendamento/cancelamento.
+20. [x] **Front – área do psicólogo:** meus pacientes, minha agenda, confirmar/registrar realizado ou falta.
 
 ### Fase 6 — Auditoria e acabamento
 21. **Auditoria completa:** garantir registro em todas as operações relevantes; endpoint de consulta com filtros.

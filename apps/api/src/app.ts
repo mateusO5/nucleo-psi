@@ -5,6 +5,7 @@ import morgan from 'morgan'
 import { env } from './config/env.js'
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js'
 import { createAuthRouter } from './routes/auth.js'
+import { createAppointmentsRouter } from './routes/appointments.js'
 import { createDashboardRouter } from './routes/dashboard.js'
 import { createPatientsRouter } from './routes/patients.js'
 import { createPsychologistsRouter } from './routes/psychologists.js'
@@ -23,6 +24,7 @@ export function createApp() {
   })
 
   app.use('/auth', createAuthRouter())
+  app.use('/appointments', createAppointmentsRouter())
   app.use('/users', createUsersRouter())
   app.use('/psychologists', createPsychologistsRouter())
   app.use('/patients', createPatientsRouter())

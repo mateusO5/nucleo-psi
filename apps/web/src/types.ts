@@ -54,6 +54,41 @@ export type Patient = {
 
 export type PatientsResponse = { items: Patient[]; total: number; page: number; pageSize: number }
 
+export type AppointmentStatus = 'AGENDADO' | 'CONFIRMADO' | 'CANCELADO' | 'REALIZADO' | 'FALTOU'
+
+export const appointmentStatusLabels: Record<AppointmentStatus, string> = {
+  AGENDADO: 'Agendado',
+  CONFIRMADO: 'Confirmado',
+  CANCELADO: 'Cancelado',
+  REALIZADO: 'Realizado',
+  FALTOU: 'Faltou',
+}
+
+export type Appointment = {
+  id: number
+  patientId: number
+  psychologistId: number
+  startsAt: string
+  endsAt: string
+  status: AppointmentStatus
+  notes: string | null
+  confirmedById: number | null
+  confirmedAt: string | null
+  patient: { id: number; name: string; status: 'ATIVO' | 'INATIVO'; psychologistId: number }
+  psychologist: {
+    id: number
+    crp: string
+    user: { id: number; name: string; email: string }
+  }
+}
+
+export type AppointmentsResponse = {
+  items: Appointment[]
+  total: number
+  page: number
+  pageSize: number
+}
+
 export type DashboardData = {
   users: Record<UserStatus, number>
   activePatients: number

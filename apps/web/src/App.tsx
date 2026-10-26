@@ -4,6 +4,8 @@ import { Layout } from './components/layout/Layout'
 import ForbiddenPage from './pages/ForbiddenPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
+import AgendaPage from './pages/appointments/AgendaPage'
+import PsychologistPracticePage from './pages/appointments/PsychologistPracticePage'
 import PatientsPage from './pages/patients/PatientsPage'
 import PsychologistProfilePage from './pages/psychologists/PsychologistProfilePage'
 import PsychologistsPage from './pages/psychologists/PsychologistsPage'
@@ -29,6 +31,10 @@ export default function App() {
           </Route>
           <Route element={<ProtectedRoute roles={['ADMIN', 'ATENDENTE', 'PSICOLOGO']} />}>
             <Route path="pacientes" element={<PatientsPage />} />
+            <Route path="agenda" element={<AgendaPage />} />
+          </Route>
+          <Route element={<ProtectedRoute roles={['PSICOLOGO']} />}>
+            <Route path="minha-agenda" element={<PsychologistPracticePage />} />
           </Route>
         </Route>
       </Route>
