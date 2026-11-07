@@ -13,7 +13,8 @@ const { prismaMock, auditMock } = vi.hoisted(() => ({
     },
     psychologist: { findUnique: vi.fn() },
     patient: { count: vi.fn() },
-    appointment: { count: vi.fn() },
+    appointment: { count: vi.fn(), findMany: vi.fn() },
+    auditLog: { findMany: vi.fn() },
   },
   auditMock: vi.fn(),
 }))
@@ -48,6 +49,8 @@ describe('/users e /dashboard', () => {
       ...data,
     }))
     prismaMock.user.create.mockImplementation(async ({ data }) => ({ id: 99, status: 'ATIVO', ...data }))
+    prismaMock.appointment.findMany.mockResolvedValue([])
+    prismaMock.auditLog.findMany.mockResolvedValue([])
   })
 
   describe('controle de acesso', () => {
@@ -243,6 +246,8 @@ describe('/users e /dashboard', () => {
         activePatients: 7,
         appointmentsToday: 3,
         pendingConfirmation: 2,
+        todayAppointments: [],
+        recentActivities: [],
       })
     })
   })

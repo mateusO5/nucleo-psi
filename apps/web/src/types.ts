@@ -106,4 +106,18 @@ export type DashboardData = {
   activePatients: number
   appointmentsToday: number
   pendingConfirmation: number
+  todayAppointments: Array<{
+    id: number
+    startsAt: string
+    status: AppointmentStatus
+    patient: { name: string }
+    psychologist: { user: { name: string } }
+  }>
+  recentActivities: Array<{
+    id: number
+    description: string
+    category: 'user' | 'patient' | 'psychologist' | 'appointment'
+    createdAt: string
+    user: { name: string } | null
+  }>
 }
