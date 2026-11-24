@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/auth-context'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -19,6 +20,7 @@ const statusOptions = [
 
 export default function PatientsPage() {
   const { user } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
   const toast = useToast()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
@@ -27,7 +29,17 @@ export default function PatientsPage() {
   const [data, setData] = useState<PatientsResponse | null>(null)
   const [loadError, setLoadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
-  const [editing, setEditing] = useState<Patient | null | undefined>(undefined)
+  const [editing, setEditing] = useState<Patient | null | undefined>(() =>
+    searchParams.get('novo') === '1' ? null : undefined,
+  )
+
+  useEffect(() => {
+    if (searchParams.get('novo') !== '1') return
+    setEditing(null)
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.delete('novo')
+    setSearchParams(nextParams, { replace: true })
+  }, [searchParams, setSearchParams])
 
   useEffect(() => {
     let ignore = false

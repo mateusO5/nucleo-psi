@@ -179,6 +179,20 @@ describe('/appointments', () => {
     expect(auditMock).toHaveBeenCalledWith(expect.objectContaining({ action: 'APPOINTMENT_STATUS' }))
   })
 
+  it('não permite ao psicólogo alterar atendimentos de outro profissional', async () => {
+    prismaMock.appointment.findFirst.mockResolvedValue(null)
+    const response = await request(app)
+      .post('/appointments/99/status')
+      .set('Cookie', as('PSICOLOGO'))
+      .send({ status: 'CONFIRMADO' })
+
+    expect(response.status).toBe(404)
+    expect(prismaMock.appointment.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 99, psychologist: { userId: users.PSICOLOGO.id } },
+    }))
+    expect(prismaMock.appointment.update).not.toHaveBeenCalled()
+  })
+
   it('impede transições inválidas e permite registrar ausência de atendimento confirmado', async () => {
     prismaMock.appointment.findFirst.mockResolvedValue({ ...baseAppointment, status: 'AGENDADO' })
     const invalid = await request(app)

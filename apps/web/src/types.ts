@@ -121,3 +121,45 @@ export type DashboardData = {
     user: { name: string } | null
   }>
 }
+
+export type AttendantDashboardData = {
+  activePatients: number
+  activePsychologists: number
+  appointmentsToday: number
+  pendingConfirmation: number
+  todayAppointments: Array<{
+    id: number
+    startsAt: string
+    status: AppointmentStatus
+    patient: { name: string }
+    psychologist: { user: { name: string } }
+  }>
+}
+
+export type PsychologistDashboardData = {
+  activePatients: number
+  appointmentsToday: number
+  pendingConfirmation: number
+  appointmentsNextSevenDays: number
+  todayAppointments: Array<{
+    id: number
+    startsAt: string
+    endsAt: string
+    status: AppointmentStatus
+    patient: { name: string }
+  }>
+  pendingAppointments: Array<{
+    id: number
+    startsAt: string
+    endsAt: string
+    status: AppointmentStatus
+    patient: { name: string }
+  }>
+  upcomingAppointments: Array<{
+    id: number
+    startsAt: string
+    endsAt: string
+    status: AppointmentStatus
+    patient: { name: string }
+  }>
+}

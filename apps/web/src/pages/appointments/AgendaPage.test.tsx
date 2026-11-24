@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuth } from '../../auth/auth-context'
 import { ToastProvider } from '../../components/ui/ToastProvider'
@@ -46,6 +47,10 @@ const psychologists: PsychologistsResponse = {
   pageSize: 50,
 }
 
+function renderPage(initialEntry = '/agenda') {
+  return render(<MemoryRouter initialEntries={[initialEntry]}><ToastProvider><AgendaPage /></ToastProvider></MemoryRouter>)
+}
+
 describe('AgendaPage', () => {
   beforeEach(() => {
     apiMock.mockReset()
@@ -64,7 +69,7 @@ describe('AgendaPage', () => {
   })
 
   it('exibe atendimentos em visão de dia e filtra por semana', async () => {
-    render(<ToastProvider><AgendaPage /></ToastProvider>)
+    renderPage()
     expect(await screen.findByText('Psicólogo: Ana Souza')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Semana' }))
 
@@ -73,14 +78,14 @@ describe('AgendaPage', () => {
   })
 
   it('abre a edição do agendamento pela agenda', async () => {
-    render(<ToastProvider><AgendaPage /></ToastProvider>)
+    renderPage()
     await screen.findByText('Psicólogo: Ana Souza')
     fireEvent.click(screen.getByRole('button', { name: 'Editar' }))
     expect(screen.getByRole('dialog')).toBeTruthy()
   })
 
   it('cadastra um agendamento com paciente e horário selecionados', async () => {
-    render(<ToastProvider><AgendaPage /></ToastProvider>)
+    renderPage()
     await screen.findByText('Psicólogo: Ana Souza')
     fireEvent.click(screen.getByRole('button', { name: 'Novo agendamento' }))
     const dialog = screen.getByRole('dialog')
@@ -100,5 +105,12 @@ describe('AgendaPage', () => {
         notes: null,
       },
     }))
+  })
+
+  it('abre o cadastro ao receber o atalho do painel de atendimento', async () => {
+    renderPage('/agenda?novo=1')
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Novo agendamento')).toBeTruthy()
   })
 })

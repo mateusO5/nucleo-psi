@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuth } from '../../auth/auth-context'
 import { ToastProvider } from '../../components/ui/ToastProvider'
@@ -31,8 +32,8 @@ const psychologists: PsychologistsResponse = {
   pageSize: 50,
 }
 
-function renderPage() {
-  return render(<ToastProvider><PatientsPage /></ToastProvider>)
+function renderPage(initialEntry = '/pacientes') {
+  return render(<MemoryRouter initialEntries={[initialEntry]}><ToastProvider><PatientsPage /></ToastProvider></MemoryRouter>)
 }
 
 describe('PatientsPage', () => {
@@ -78,5 +79,12 @@ describe('PatientsPage', () => {
         psychologistId: 10,
       },
     }))
+  })
+
+  it('abre o cadastro ao receber o atalho do painel de atendimento', async () => {
+    renderPage('/pacientes?novo=1')
+
+    expect(await screen.findByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Novo paciente' })).toBeTruthy()
   })
 })

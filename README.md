@@ -25,7 +25,7 @@ Plataforma de gestão administrativa e de atendimentos para organizações de Ps
 - `JWT_SECRET`: segredo aleatório com pelo menos 16 caracteres; use um valor próprio fora de ambientes locais.
 - `NODE_ENV`: `development`, `test` ou `production`.
 
-Não use as credenciais de demonstração nem o segredo de exemplo em produção. O seed cria usuários apenas para desenvolvimento/demonstração.
+Não use as credenciais de demonstração nem o segredo de exemplo em produção. O seed cria dados apenas para desenvolvimento/demonstração: oito psicólogos, dezesseis pacientes e agendamentos distribuídos entre hoje e as próximas semanas. Nomes e biografias são fictícios; e-mails usam `example.com` e os telefones são números de teste não discáveis. Não use esses dados para contato.
 
 ## Usuários de demonstração
 
@@ -37,6 +37,12 @@ Após executar `npm run db:seed`, os usuários abaixo usam a senha `senha123`:
 | Atendente | `atendente@nucleopsi.com` |
 | Psicóloga | `ana@nucleopsi.com` |
 | Psicólogo | `bruno@nucleopsi.com` |
+| Psicóloga | `camila.nogueira.demo@example.com` |
+| Psicólogo | `rafael.martins.demo@example.com` |
+| Psicóloga | `mariana.costa.demo@example.com` |
+| Psicólogo | `felipe.andrade.demo@example.com` |
+| Psicóloga | `larissa.ribeiro.demo@example.com` |
+| Psicólogo | `eduardo.ferreira.demo@example.com` |
 
 ## Roteiro de demonstração
 

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/auth-context'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
@@ -48,6 +49,7 @@ function dateRange(dateValue: string, view: View) {
 
 export default function AgendaPage() {
   const { user } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
   const toast = useToast()
   const [date, setDate] = useState(localDate(new Date()))
   const [view, setView] = useState<View>('day')
@@ -59,8 +61,18 @@ export default function AgendaPage() {
   const [psychologists, setPsychologists] = useState<Psychologist[]>([])
   const [loadError, setLoadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
-  const [editing, setEditing] = useState<Appointment | null | undefined>(undefined)
+  const [editing, setEditing] = useState<Appointment | null | undefined>(() =>
+    searchParams.get('novo') === '1' ? null : undefined,
+  )
   const canManageSchedule = user?.role !== 'PSICOLOGO'
+
+  useEffect(() => {
+    if (searchParams.get('novo') !== '1' || !canManageSchedule) return
+    setEditing(null)
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.delete('novo')
+    setSearchParams(nextParams, { replace: true })
+  }, [canManageSchedule, searchParams, setSearchParams])
 
   useEffect(() => {
     let ignore = false

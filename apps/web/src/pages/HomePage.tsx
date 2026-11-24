@@ -5,7 +5,8 @@ import { useToast } from '../components/ui/toast-context'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
 import { ApiError, api } from '../lib/api'
-import type { AppointmentStatus, DashboardData } from '../types'
+import type { AppointmentStatus, DashboardData, PsychologistDashboardData } from '../types'
+import AttendantDashboard from './AttendantDashboard'
 
 type IconName = 'users' | 'user' | 'lock' | 'heart' | 'calendar' | 'clock' | 'alert' | 'clipboard' | 'plus' | 'psychologist' | 'activity'
 
@@ -263,8 +264,256 @@ function QuickLink({ to, title, icon }: { to: string; title: string; icon: IconN
   )
 }
 
+function DashboardStatCard({ label, value, description, icon, tone }: {
+  label: string
+  value: number
+  description: string
+  icon: IconName
+  tone: string
+}) {
+  return (
+    <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-medium text-slate-600">{label}</p>
+        <span className={`rounded-lg p-2 ${tone}`}><Icon name={icon} /></span>
+      </div>
+      <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-800">{value}</p>
+      <p className="mt-1 text-xs text-slate-500">{description}</p>
+    </article>
+  )
+}
+
+function DashboardQuickLink({ to, title, description, icon }: {
+  to: string
+  title: string
+  description: string
+  icon: IconName
+}) {
+  return (
+    <Link
+      to={to}
+      className="group flex min-h-24 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-teal-300 hover:bg-teal-50/50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+    >
+      <span className="rounded-lg bg-teal-50 p-2 text-teal-700 transition group-hover:bg-white"><Icon name={icon} /></span>
+      <span>
+        <span className="block text-sm font-medium text-slate-800 group-hover:text-teal-800">{title}</span>
+        <span className="mt-0.5 block text-xs text-slate-500">{description}</span>
+      </span>
+    </Link>
+  )
+}
+
+function PsychologistDashboardSkeleton() {
+  return (
+    <div role="status" aria-label="Carregando painel profissional" className="space-y-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => <div key={index} className="h-32 animate-pulse rounded-xl border border-slate-200 bg-white" />)}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="h-64 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="h-64 animate-pulse rounded-xl border border-slate-200 bg-white" />
+      </div>
+    </div>
+  )
+}
+
+function PsychologistDashboard() {
+  const toast = useToast()
+  const [data, setData] = useState<PsychologistDashboardData | null>(null)
+  const [loadError, setLoadError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+
+  useEffect(() => {
+    let ignore = false
+    setLoadError('')
+    api<PsychologistDashboardData>('/psychologist-dashboard')
+      .then((result) => {
+        if (!ignore) setData(result)
+      })
+      .catch((err) => {
+        if (ignore) return
+        const message = err instanceof ApiError ? err.message : 'Não foi possível carregar o painel profissional'
+        setLoadError(message)
+        toast(message, 'error')
+      })
+    return () => {
+      ignore = true
+    }
+    // toast muda a cada render e não deve disparar nova busca.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey])
+
+  async function changeStatus(appointmentId: number, status: 'CONFIRMADO' | 'CANCELADO') {
+    if (status === 'CANCELADO' && !window.confirm('Deseja cancelar este atendimento?')) return
+
+    try {
+      await api(`/appointments/${appointmentId}/status`, { method: 'POST', body: { status } })
+      setReloadKey((key) => key + 1)
+      toast(status === 'CONFIRMADO' ? 'Atendimento confirmado' : 'Atendimento cancelado')
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : 'Não foi possível atualizar o atendimento', 'error')
+    }
+  }
+
+  if (!data && loadError) {
+    return (
+      <div role="alert" className="rounded-xl border border-red-200 bg-white p-6 text-center">
+        <p className="font-medium text-slate-800">Não foi possível carregar o painel profissional</p>
+        <p className="mt-1 text-sm text-slate-600">{loadError}</p>
+        <Button className="mt-4" onClick={() => setReloadKey((key) => key + 1)}>Tentar novamente</Button>
+      </div>
+    )
+  }
+
+  if (!data) return <PsychologistDashboardSkeleton />
+
+  const dateFormatter = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
+  const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+  const appointmentTimeFormatter = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
+  return (
+    <div className="space-y-8">
+      <section aria-labelledby="psychologist-summary-heading" className="space-y-3">
+        <h2 id="psychologist-summary-heading" className="text-lg font-semibold text-slate-800">Resumo da minha rotina</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <DashboardStatCard label="Meus pacientes ativos" value={data.activePatients} description="Pacientes ativos vinculados a você." icon="users" tone="bg-teal-50 text-teal-700" />
+          <DashboardStatCard label="Atendimentos hoje" value={data.appointmentsToday} description="Atendimentos previstos para hoje." icon="calendar" tone="bg-blue-50 text-blue-700" />
+          <DashboardStatCard label="Aguardando confirmação" value={data.pendingConfirmation} description="Atendimentos que aguardam sua confirmação." icon="clock" tone="bg-amber-50 text-amber-700" />
+          <DashboardStatCard label="Próximos 7 dias" value={data.appointmentsNextSevenDays} description="Atendimentos futuros não cancelados." icon="activity" tone="bg-cyan-50 text-cyan-700" />
+        </div>
+      </section>
+
+      <section aria-label="Agenda e confirmações" className="grid gap-4 lg:grid-cols-2">
+        <article className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-800">Minha agenda de hoje</h2>
+              <p className="text-sm text-slate-500">{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' }).format(new Date())}</p>
+            </div>
+            <Link to="/agenda" className="shrink-0 text-sm font-medium text-teal-700 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500">Ver minha agenda completa</Link>
+          </div>
+          {data.todayAppointments.length ? (
+            <ul className="divide-y divide-slate-100">
+              {data.todayAppointments.map((appointment) => (
+                <li key={appointment.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="pt-0.5 text-sm font-semibold tabular-nums text-slate-700">{appointmentTimeFormatter.format(new Date(appointment.startsAt))}</span>
+                    <p className="truncate text-sm font-medium text-slate-800">{appointment.patient.name}</p>
+                  </div>
+                  <Badge tone={appointmentStatusTones[appointment.status]}>{appointmentStatusLabels[appointment.status]}</Badge>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">Você não possui atendimentos agendados para hoje.</p>
+          )}
+        </article>
+
+        <article className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-800">Aguardando minha confirmação</h2>
+              <p className="text-sm text-slate-500">Confirme ou cancele seus atendimentos agendados.</p>
+            </div>
+            <Link to="/minha-agenda" className="shrink-0 text-sm font-medium text-teal-700 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500">Ver todos os pendentes</Link>
+          </div>
+          {data.pendingAppointments.length ? (
+            <ul className="divide-y divide-slate-100">
+              {data.pendingAppointments.map((appointment) => (
+                <li key={appointment.id} className="py-4 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-800">{appointment.patient.name}</p>
+                      <p className="text-xs text-slate-500">
+                        {dateFormatter.format(new Date(appointment.startsAt))} · {appointmentTimeFormatter.format(new Date(appointment.startsAt))}–{appointmentTimeFormatter.format(new Date(appointment.endsAt))}
+                      </p>
+                    </div>
+                    <Badge tone={appointmentStatusTones[appointment.status]}>{appointmentStatusLabels[appointment.status]}</Badge>
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <Button onClick={() => void changeStatus(appointment.id, 'CONFIRMADO')}>Confirmar</Button>
+                    <Button variant="secondary" onClick={() => void changeStatus(appointment.id, 'CANCELADO')}>Cancelar</Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-lg bg-teal-50 px-4 py-8 text-center text-sm text-teal-800">Você não possui atendimentos aguardando confirmação.</p>
+          )}
+        </article>
+      </section>
+
+      <section aria-labelledby="psychologist-upcoming-heading" className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 id="psychologist-upcoming-heading" className="text-lg font-semibold text-slate-800">Próximos atendimentos</h2>
+            <p className="text-sm text-slate-500">Seus próximos compromissos, em ordem cronológica.</p>
+          </div>
+          <Link to="/agenda" className="shrink-0 text-sm font-medium text-teal-700 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500">Ver todos os próximos atendimentos</Link>
+        </div>
+        <article className="rounded-xl border border-slate-200 bg-white px-5">
+          {data.upcomingAppointments.length ? (
+            <ul className="divide-y divide-slate-100">
+              {data.upcomingAppointments.map((appointment) => (
+                <li key={appointment.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-4">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-800">{appointment.patient.name}</p>
+                    <p className="text-xs text-slate-500">{dateTimeFormatter.format(new Date(appointment.startsAt))} · {appointmentTimeFormatter.format(new Date(appointment.endsAt))}</p>
+                  </div>
+                  <Badge tone={appointmentStatusTones[appointment.status]}>{appointmentStatusLabels[appointment.status]}</Badge>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-8 text-center text-sm text-slate-500">Você não possui próximos atendimentos agendados.</p>
+          )}
+        </article>
+      </section>
+
+      <section aria-labelledby="psychologist-quick-access-heading" className="space-y-3">
+        <div>
+          <h2 id="psychologist-quick-access-heading" className="text-lg font-semibold text-slate-800">Acesso rápido</h2>
+          <p className="text-sm text-slate-500">Acesse seus pacientes, agenda e área profissional.</p>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <DashboardQuickLink to="/pacientes" title="Meus pacientes" description="Consulte seus pacientes vinculados." icon="users" />
+          <DashboardQuickLink to="/agenda" title="Minha agenda" description="Consulte seus atendimentos." icon="calendar" />
+          <DashboardQuickLink to="/meu-perfil" title="Meu perfil" description="Visualize e atualize seu perfil." icon="user" />
+          <DashboardQuickLink to="/minha-agenda" title="Minha área" description="Gerencie seus atendimentos." icon="clipboard" />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function PsychologistGreeting({ name }: { name: string }) {
+  const [today] = useState(() => new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' }).format(new Date()))
+
+  return (
+    <div>
+      <p className="text-sm font-medium text-teal-700">Painel profissional</p>
+      <h1 className="mt-1 text-2xl font-semibold text-slate-800">Olá, {name}!</h1>
+      <p className="mt-1 text-sm text-slate-600">Acompanhe seus pacientes e organize sua rotina de atendimentos.</p>
+      <p className="mt-2 text-sm text-slate-500">{today}</p>
+    </div>
+  )
+}
+
 export default function HomePage() {
   const { user } = useAuth()
+
+  if (user?.role === 'PSICOLOGO') {
+    return (
+      <div className="space-y-6">
+        <PsychologistGreeting name={user.name} />
+        <PsychologistDashboard />
+      </div>
+    )
+  }
+
+  if (user?.role === 'ATENDENTE') {
+    return <AttendantDashboard name={user.name} />
+  }
 
   return (
     <div className="space-y-6">
