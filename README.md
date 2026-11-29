@@ -12,7 +12,10 @@ Plataforma de gestão administrativa e de atendimentos para organizações de Ps
 1. Instale as dependências: `npm install`
 2. Suba o MySQL: `docker compose up -d`
 3. Configure a API: copie `apps/api/.env.example` para `apps/api/.env`
-4. Crie as tabelas e os dados de exemplo: `npm run db:migrate` e `npm run db:seed`
+4. Crie as tabelas e os dados de exemplo, por **uma** destas opções:
+   - Prisma: `npm run db:migrate` e `npm run db:seed`; ou
+   - Script SQL puro (sem Prisma): `docker compose exec -T mysql mysql -uroot -proot < database/schema.sql` e depois `docker compose exec -T mysql mysql -uroot -proot < database/seed.sql`
+   - Com o SQL puro, rode também `npm run db:generate -w @nucleopsi/api` para gerar o cliente do Prisma.
 5. Inicie web e API: `npm run dev` (web em `http://localhost:5173`, API em `http://localhost:3333`)
 
 ### Variáveis de ambiente
@@ -26,6 +29,32 @@ Plataforma de gestão administrativa e de atendimentos para organizações de Ps
 - `NODE_ENV`: `development`, `test` ou `production`.
 
 Não use as credenciais de demonstração nem o segredo de exemplo em produção. O seed cria dados apenas para desenvolvimento/demonstração: oito psicólogos, dezesseis pacientes e agendamentos distribuídos entre hoje e as próximas semanas. Nomes e biografias são fictícios; e-mails usam `example.com` e os telefones são números de teste não discáveis. Não use esses dados para contato.
+
+## Banco de dados
+
+- [`database/schema.sql`](./database/schema.sql): cria o banco, tabelas, chaves, índices e restrições.
+- [`database/seed.sql`](./database/seed.sql): dados fictícios (usuários, 8 psicólogos, 16 pacientes, agenda e auditoria).
+- [`docs/DER.md`](./docs/DER.md): diagrama entidade-relacionamento e correspondência com o modelo da AV3.
+- [`docs/dicionario-de-dados.md`](./docs/dicionario-de-dados.md): dicionário de dados completo.
+
+## API
+
+Todas as rotas ficam sob o prefixo `/api` (ex.: `POST /api/auth/login`). O front-end usa `VITE_API_URL` (padrão `http://localhost:3333/api`).
+
+| Método | Rota | Objetivo |
+|---|---|---|
+| POST | `/api/auth/login` · `/api/auth/logout` · `/api/auth/change-password` · GET `/api/auth/me` | Sessão e troca da própria senha |
+| GET/POST/PATCH | `/api/users`, `/api/users/:id` | Usuários (administrador) |
+| GET/POST/PATCH | `/api/psychologists`, `/api/psychologists/:id` | Psicólogos |
+| GET/POST/PATCH | `/api/patients`, `/api/patients/:id` | Pacientes |
+| GET/POST | `/api/appointments`, `/api/appointments/:id/status` | Agenda e confirmação |
+| GET | `/api/audit-logs` | Auditoria (administrador) |
+| GET | `/api/reminders` | Lembretes: atendimentos de hoje e amanhã ainda sem confirmação |
+| GET | `/api/dashboard`, `/api/psychologist-dashboard`, `/api/attendant-dashboard` | Indicadores por perfil |
+
+## Acessibilidade
+
+O botão **Acessibilidade** (menu lateral e tela de login) permite escolher o tamanho do texto (normal, grande, muito grande) e ativar o modo de **alto contraste**. As preferências ficam salvas no navegador. Há também link "Ir para o conteúdo", foco visível, fechamento por `Esc` em menus e diálogos e respeito a `prefers-reduced-motion`.
 
 ## Usuários de demonstração
 
@@ -51,7 +80,7 @@ Após executar `npm run db:seed`, os usuários abaixo usam a senha `senha123`:
 3. Entre como o psicólogo responsável; confira que só aparecem os pacientes vinculados a ele, confirme o atendimento e registre como realizado ou falta.
 4. Entre como atendente; crie/reagende/cancele um atendimento e confirme que ações restritas ao psicólogo não ficam disponíveis.
 5. Retorne ao administrador e consulte Auditoria, filtrando por usuário, ação, entidade e período.
-6. Use `/health` para verificar a disponibilidade da API.
+6. Use `/health` (ou `/api/health`) para verificar a disponibilidade da API.
 
 Os testes automatizados verificam os fluxos HTTP da API com persistência simulada, além de regras, permissões e componentes do front-end. Para uma demonstração ponta a ponta com MySQL, execute os passos de configuração e o roteiro acima.
 

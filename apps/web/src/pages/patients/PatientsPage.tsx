@@ -94,7 +94,7 @@ export default function PatientsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-slate-800">Pacientes</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800">Pacientes</h1>
         {user?.role !== 'PSICOLOGO' && <Button onClick={() => setEditing(null)}>Novo paciente</Button>}
       </div>
       <form onSubmit={searchPatients} className="flex flex-wrap items-end gap-3">

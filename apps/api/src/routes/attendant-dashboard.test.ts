@@ -42,7 +42,7 @@ describe('/attendant-dashboard', () => {
   })
 
   it.each([users.ADMIN, users.PSYCHOLOGIST])('restringe o painel a usuários atendentes', async (user) => {
-    const response = await request(app).get('/attendant-dashboard').set('Cookie', as(user))
+    const response = await request(app).get('/api/attendant-dashboard').set('Cookie', as(user))
 
     expect(response.status).toBe(403)
     expect(prismaMock.patient.count).not.toHaveBeenCalled()
@@ -50,7 +50,7 @@ describe('/attendant-dashboard', () => {
   })
 
   it('retorna indicadores e agenda atual para a atendente', async () => {
-    const response = await request(app).get('/attendant-dashboard').set('Cookie', as(users.ATTENDANT))
+    const response = await request(app).get('/api/attendant-dashboard').set('Cookie', as(users.ATTENDANT))
 
     expect(response.status).toBe(200)
     expect(response.body).toMatchObject({

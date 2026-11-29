@@ -52,7 +52,7 @@ describe('/dashboard', () => {
   })
 
   it('restringe o painel ao administrador', async () => {
-    const response = await request(app).get('/dashboard').set('Cookie', as('ATENDENTE'))
+    const response = await request(app).get('/api/dashboard').set('Cookie', as('ATENDENTE'))
 
     expect(response.status).toBe(403)
     expect(prismaMock.appointment.findMany).not.toHaveBeenCalled()
@@ -60,7 +60,7 @@ describe('/dashboard', () => {
   })
 
   it('retorna indicadores, agenda limitada e atividades sem detalhes sensíveis', async () => {
-    const response = await request(app).get('/dashboard').set('Cookie', as('ADMIN'))
+    const response = await request(app).get('/api/dashboard').set('Cookie', as('ADMIN'))
 
     expect(response.status).toBe(200)
     expect(response.body).toMatchObject({

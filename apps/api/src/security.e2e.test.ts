@@ -71,7 +71,7 @@ describe('fluxo HTTP principal', () => {
 
   it('autentica, agenda e consulta; expõe cabeçalhos seguros e grava auditoria', async () => {
     const login = await request(app)
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email: ' ADMIN@EXAMPLE.COM ', password: 'senha123' })
 
     expect(login.status).toBe(200)
@@ -81,7 +81,7 @@ describe('fluxo HTTP principal', () => {
     expect(cookieHeader).toContain('token=')
 
     const booking = await request(app)
-      .post('/appointments')
+      .post('/api/appointments')
       .set('Cookie', cookieHeader)
       .send({
         patientId: 20,
@@ -93,7 +93,7 @@ describe('fluxo HTTP principal', () => {
     expect(booking.body.appointment.id).toBe(100)
 
     const calendar = await request(app)
-      .get('/appointments?from=2026-10-27T00:00:00.000Z&to=2026-10-28T00:00:00.000Z')
+      .get('/api/appointments?from=2026-10-27T00:00:00.000Z&to=2026-10-28T00:00:00.000Z')
       .set('Cookie', cookieHeader)
     expect(calendar.status).toBe(200)
     expect(calendar.body.items).toHaveLength(1)

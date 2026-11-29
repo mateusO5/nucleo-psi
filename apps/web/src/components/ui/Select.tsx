@@ -14,7 +14,7 @@ export function Select({ label, options, className = '', ...props }: Props) {
       </label>
       <select
         id={id}
-        className={`rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 ${className}`}
+        className={`rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm transition focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 ${className}`}
         {...props}
       >
         {options.map((option) => (

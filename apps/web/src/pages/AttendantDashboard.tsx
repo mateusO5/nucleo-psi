@@ -51,7 +51,7 @@ function StatCard({ title, value, description, icon, tone }: {
   tone: string
 }) {
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-slate-600">{title}</p>
         <span className={`rounded-lg p-2 ${tone}`}><Icon name={icon} /></span>
@@ -71,7 +71,7 @@ function QuickLink({ to, title, description, icon }: {
   return (
     <Link
       to={to}
-      className="group flex min-h-24 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-teal-300 hover:bg-teal-50/50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+      className="group flex min-h-24 items-center gap-3 rounded-xl border border-slate-200 bg-white shadow-sm p-4 transition hover:border-teal-300 hover:bg-teal-50/50 focus:outline-none focus:ring-2 focus:ring-teal-500"
     >
       <span className="rounded-lg bg-teal-50 p-2 text-teal-700 transition group-hover:bg-white"><Icon name={icon} /></span>
       <span>
@@ -112,7 +112,7 @@ export default function AttendantDashboard({ name }: { name: string }) {
     <div className="space-y-6">
       <div>
         <p className="text-sm font-medium text-teal-700">Painel de atendimento</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-800">Olá, {name}!</h1>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-800">Olá, {name}!</h1>
         <p className="mt-1 text-sm text-slate-600">Acompanhe a agenda e organize os atendimentos da clínica.</p>
         <p className="mt-2 text-sm text-slate-500">{today}</p>
       </div>
@@ -143,7 +143,7 @@ export default function AttendantDashboard({ name }: { name: string }) {
           </section>
 
           <section className="grid gap-4 lg:grid-cols-2">
-            <article className="rounded-xl border border-slate-200 bg-white p-5">
+            <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold text-slate-800">Agenda de hoje</h2>
@@ -171,7 +171,7 @@ export default function AttendantDashboard({ name }: { name: string }) {
               )}
             </article>
 
-            <article className="rounded-xl border border-slate-200 bg-white p-5">
+            <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
               <h2 className="text-lg font-semibold text-slate-800">Acesso rápido</h2>
               <p className="mb-4 text-sm text-slate-500">Acesse os principais fluxos da clínica.</p>
               <div className="grid gap-3 sm:grid-cols-2">

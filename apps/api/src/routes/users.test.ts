@@ -55,10 +55,10 @@ describe('/users e /dashboard', () => {
 
   describe('controle de acesso', () => {
     it('sem login retorna 401', async () => {
-      expect((await request(app).get('/users')).status).toBe(401)
+      expect((await request(app).get('/api/users')).status).toBe(401)
     })
 
-    it.each(['/users', '/users/1', '/dashboard'])('psicólogo não acessa %s', async (path) => {
+    it.each(['/api/users', '/api/users/1', '/api/dashboard'])('psicólogo não acessa %s', async (path) => {
       expect((await request(app).get(path).set('Cookie', as(psicologo))).status).toBe(403)
     })
   })
@@ -69,7 +69,7 @@ describe('/users e /dashboard', () => {
       prismaMock.user.count.mockResolvedValue(11)
 
       const res = await request(app)
-        .get('/users?search=ana&role=PSICOLOGO&status=ATIVO&page=2&pageSize=5')
+        .get('/api/users?search=ana&role=PSICOLOGO&status=ATIVO&page=2&pageSize=5')
         .set('Cookie', as(admin))
 
       expect(res.status).toBe(200)
@@ -90,19 +90,19 @@ describe('/users e /dashboard', () => {
     it('não expõe o hash da senha', async () => {
       prismaMock.user.findMany.mockResolvedValue([])
       prismaMock.user.count.mockResolvedValue(0)
-      await request(app).get('/users').set('Cookie', as(admin))
+      await request(app).get('/api/users').set('Cookie', as(admin))
       const { select } = prismaMock.user.findMany.mock.calls[0][0]
       expect(select.passwordHash).toBeUndefined()
     })
 
     it('filtro inválido retorna 400', async () => {
-      expect((await request(app).get('/users?role=XYZ').set('Cookie', as(admin))).status).toBe(400)
+      expect((await request(app).get('/api/users?role=XYZ').set('Cookie', as(admin))).status).toBe(400)
     })
   })
 
   describe('GET /users/:id', () => {
     it('retorna 404 quando não existe', async () => {
-      expect((await request(app).get('/users/999').set('Cookie', as(admin))).status).toBe(404)
+      expect((await request(app).get('/api/users/999').set('Cookie', as(admin))).status).toBe(404)
     })
   })
 
@@ -110,7 +110,7 @@ describe('/users e /dashboard', () => {
     const body = { name: 'Novo', email: 'Novo@X.com', password: 'senha1234', role: 'ATENDENTE' }
 
     it('cria usuário com senha criptografada e registra auditoria', async () => {
-      const res = await request(app).post('/users').set('Cookie', as(admin)).send(body)
+      const res = await request(app).post('/api/users').set('Cookie', as(admin)).send(body)
 
       expect(res.status).toBe(201)
       const { data } = prismaMock.user.create.mock.calls[0][0]
@@ -124,7 +124,7 @@ describe('/users e /dashboard', () => {
 
     it('e-mail duplicado retorna 409', async () => {
       const res = await request(app)
-        .post('/users')
+        .post('/api/users')
         .set('Cookie', as(admin))
         .send({ ...body, email: 'ana@x.com' })
       expect(res.status).toBe(409)
@@ -133,13 +133,13 @@ describe('/users e /dashboard', () => {
     })
 
     it('senha curta retorna 400', async () => {
-      const res = await request(app).post('/users').set('Cookie', as(admin)).send({ ...body, password: '123' })
+      const res = await request(app).post('/api/users').set('Cookie', as(admin)).send({ ...body, password: '123' })
       expect(res.status).toBe(400)
     })
 
     it('direciona criação de psicólogo para o cadastro completo', async () => {
       const res = await request(app)
-        .post('/users')
+        .post('/api/users')
         .set('Cookie', as(admin))
         .send({ ...body, role: 'PSICOLOGO' })
       expect(res.status).toBe(409)
@@ -151,7 +151,7 @@ describe('/users e /dashboard', () => {
   describe('PATCH /users/:id', () => {
     it('altera situação e audita os campos sem registrar valores pessoais', async () => {
       const res = await request(app)
-        .patch('/users/2')
+        .patch('/api/users/2')
         .set('Cookie', as(admin))
         .send({ status: 'BLOQUEADO' })
 
@@ -168,7 +168,7 @@ describe('/users e /dashboard', () => {
     })
 
     it('criptografa nova senha e não a registra na auditoria', async () => {
-      await request(app).patch('/users/2').set('Cookie', as(admin)).send({ password: 'novasenha123' })
+      await request(app).patch('/api/users/2').set('Cookie', as(admin)).send({ password: 'novasenha123' })
 
       const { data } = prismaMock.user.update.mock.calls[0][0]
       expect(data.passwordHash).toMatch(/^\$2/)
@@ -177,18 +177,18 @@ describe('/users e /dashboard', () => {
     })
 
     it('usuário inexistente retorna 404', async () => {
-      expect((await request(app).patch('/users/999').set('Cookie', as(admin)).send({ name: 'X' })).status).toBe(404)
+      expect((await request(app).patch('/api/users/999').set('Cookie', as(admin)).send({ name: 'X' })).status).toBe(404)
     })
 
     it('rejeita atualização sem campos', async () => {
-      const res = await request(app).patch('/users/2').set('Cookie', as(admin)).send({})
+      const res = await request(app).patch('/api/users/2').set('Cookie', as(admin)).send({})
       expect(res.status).toBe(400)
       expect(res.body.code).toBe('EMPTY_UPDATE')
       expect(prismaMock.user.update).not.toHaveBeenCalled()
     })
 
     it('e-mail já usado por outro usuário retorna 409', async () => {
-      const res = await request(app).patch('/users/2').set('Cookie', as(admin)).send({ email: 'admin@x.com' })
+      const res = await request(app).patch('/api/users/2').set('Cookie', as(admin)).send({ email: 'admin@x.com' })
       expect(res.status).toBe(409)
     })
 
@@ -196,7 +196,7 @@ describe('/users e /dashboard', () => {
       'impede remover o último administrador ativo (%o)',
       async (changes) => {
         prismaMock.user.count.mockResolvedValue(0)
-        const res = await request(app).patch('/users/1').set('Cookie', as(admin)).send(changes)
+        const res = await request(app).patch('/api/users/1').set('Cookie', as(admin)).send(changes)
         expect(res.status).toBe(409)
         expect(res.body.code).toBe('LAST_ADMIN')
         expect(prismaMock.user.update).not.toHaveBeenCalled()
@@ -205,26 +205,26 @@ describe('/users e /dashboard', () => {
 
     it('permite rebaixar administrador quando há outro ativo', async () => {
       prismaMock.user.count.mockResolvedValue(1)
-      const res = await request(app).patch('/users/1').set('Cookie', as(admin)).send({ role: 'ATENDENTE' })
+      const res = await request(app).patch('/api/users/1').set('Cookie', as(admin)).send({ role: 'ATENDENTE' })
       expect(res.status).toBe(200)
     })
 
     it('exige cadastro do perfil antes de atribuir o papel de psicólogo', async () => {
       prismaMock.psychologist.findUnique.mockResolvedValue(null)
-      const res = await request(app).patch('/users/1').set('Cookie', as(admin)).send({ role: 'PSICOLOGO' })
+      const res = await request(app).patch('/api/users/1').set('Cookie', as(admin)).send({ role: 'PSICOLOGO' })
       expect(res.status).toBe(409)
       expect(res.body.code).toBe('PSYCHOLOGIST_PROFILE_REQUIRED')
     })
 
     it('impede remover o papel de uma conta com perfil de psicólogo', async () => {
-      const res = await request(app).patch('/users/2').set('Cookie', as(admin)).send({ role: 'ATENDENTE' })
+      const res = await request(app).patch('/api/users/2').set('Cookie', as(admin)).send({ role: 'ATENDENTE' })
       expect(res.status).toBe(409)
       expect(res.body.code).toBe('PSYCHOLOGIST_ROLE_LOCKED')
     })
 
     it('alterar só o nome do último admin é permitido', async () => {
       prismaMock.user.count.mockResolvedValue(0)
-      const res = await request(app).patch('/users/1').set('Cookie', as(admin)).send({ name: 'Novo nome' })
+      const res = await request(app).patch('/api/users/1').set('Cookie', as(admin)).send({ name: 'Novo nome' })
       expect(res.status).toBe(200)
     })
   })
@@ -238,7 +238,7 @@ describe('/users e /dashboard', () => {
       prismaMock.patient.count.mockResolvedValue(7)
       prismaMock.appointment.count.mockResolvedValueOnce(3).mockResolvedValueOnce(2)
 
-      const res = await request(app).get('/dashboard').set('Cookie', as(admin))
+      const res = await request(app).get('/api/dashboard').set('Cookie', as(admin))
 
       expect(res.status).toBe(200)
       expect(res.body).toEqual({

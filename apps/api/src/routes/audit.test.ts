@@ -21,7 +21,7 @@ const users = {
 const app = createApp()
 const as = (role: keyof typeof users) => `token=${signToken(users[role].id)}`
 
-describe('/audit', () => {
+describe('/audit-logs', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     prismaMock.user.findUnique.mockImplementation(async ({ where }) =>
@@ -32,12 +32,12 @@ describe('/audit', () => {
   })
 
   it.each(['PSICOLOGO', 'ATENDENTE'] as const)('nega acesso para perfil %s', async (role) => {
-    expect((await request(app).get('/audit').set('Cookie', as(role))).status).toBe(403)
+    expect((await request(app).get('/api/audit-logs').set('Cookie', as(role))).status).toBe(403)
   })
 
   it('filtra por usuário, ação, entidade e intervalo com paginação', async () => {
     const res = await request(app)
-      .get('/audit?userId=3&action=LOGIN&entity=User&from=2026-10-01&to=2026-10-26&page=2&pageSize=10')
+      .get('/api/audit-logs?userId=3&action=LOGIN&entity=User&from=2026-10-01&to=2026-10-26&page=2&pageSize=10')
       .set('Cookie', as('ADMIN'))
 
     expect(res.status).toBe(200)
@@ -60,10 +60,10 @@ describe('/audit', () => {
 
   it('valida intervalo e limites de paginação', async () => {
     const invalidDates = await request(app)
-      .get('/audit?from=2026-10-27&to=2026-10-26')
+      .get('/api/audit-logs?from=2026-10-27&to=2026-10-26')
       .set('Cookie', as('ADMIN'))
     const invalidPage = await request(app)
-      .get('/audit?pageSize=500')
+      .get('/api/audit-logs?pageSize=500')
       .set('Cookie', as('ADMIN'))
 
     expect(invalidDates.status).toBe(400)

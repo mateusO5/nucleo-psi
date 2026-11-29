@@ -89,7 +89,7 @@ export default function UsersPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-slate-800">Usuários</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800">Usuários</h1>
         <Button onClick={() => setEditing(null)}>Novo usuário</Button>
       </div>
 

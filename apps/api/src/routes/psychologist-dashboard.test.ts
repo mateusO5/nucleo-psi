@@ -54,7 +54,7 @@ describe('/psychologist-dashboard', () => {
   })
 
   it.each([users.ADMIN, users.ATENDENTE])('nega acesso a perfis que não são psicólogos', async (user) => {
-    const response = await request(app).get('/psychologist-dashboard').set('Cookie', as(user))
+    const response = await request(app).get('/api/psychologist-dashboard').set('Cookie', as(user))
 
     expect(response.status).toBe(403)
     expect(prismaMock.psychologist.findUnique).not.toHaveBeenCalled()
@@ -62,7 +62,7 @@ describe('/psychologist-dashboard', () => {
   })
 
   it('resolve o perfil da sessão e limita todas as consultas ao psicólogo autenticado', async () => {
-    const response = await request(app).get('/psychologist-dashboard').set('Cookie', as(users.ANA))
+    const response = await request(app).get('/api/psychologist-dashboard').set('Cookie', as(users.ANA))
 
     expect(response.status).toBe(200)
     expect(prismaMock.psychologist.findUnique).toHaveBeenCalledWith({
@@ -124,7 +124,7 @@ describe('/psychologist-dashboard', () => {
   })
 
   it('retorna dados com o mesmo formato, mas escopo isolado, para outro psicólogo', async () => {
-    const response = await request(app).get('/psychologist-dashboard').set('Cookie', as(users.BRUNO))
+    const response = await request(app).get('/api/psychologist-dashboard').set('Cookie', as(users.BRUNO))
 
     expect(response.status).toBe(200)
     expect(prismaMock.psychologist.findUnique).toHaveBeenCalledWith(expect.objectContaining({
@@ -143,7 +143,7 @@ describe('/psychologist-dashboard', () => {
 
   it('retorna erro se o usuário psicólogo não possuir perfil profissional', async () => {
     prismaMock.psychologist.findUnique.mockResolvedValue(null)
-    const response = await request(app).get('/psychologist-dashboard').set('Cookie', as(users.ANA))
+    const response = await request(app).get('/api/psychologist-dashboard').set('Cookie', as(users.ANA))
 
     expect(response.status).toBe(404)
     expect(response.body.code).toBe('PSYCHOLOGIST_NOT_FOUND')

@@ -13,6 +13,11 @@ const loginSchema = z.object({
   password: z.string().min(1),
 })
 
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8).max(72),
+})
+
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
@@ -49,6 +54,26 @@ export function createAuthRouter() {
   router.post('/logout', requireAuth, async (req, res) => {
     res.clearCookie(COOKIE_NAME, cookieOptions)
     await audit({ userId: req.user!.id, action: 'LOGOUT', entity: 'User', entityId: req.user!.id })
+    res.status(204).end()
+  })
+
+  // O próprio usuário troca a senha informando a atual. A nova senha é guardada apenas como hash.
+  router.post('/change-password', requireAuth, async (req, res) => {
+    const { currentPassword, newPassword } = changePasswordSchema.parse(req.body)
+
+    const user = await prisma.user.findUnique({ where: { id: req.user!.id } })
+    if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+      throw new HttpError(400, 'INVALID_CURRENT_PASSWORD', 'Senha atual incorreta')
+    }
+    if (currentPassword === newPassword) {
+      throw new HttpError(400, 'SAME_PASSWORD', 'A nova senha deve ser diferente da atual')
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await bcrypt.hash(newPassword, 10) },
+    })
+    await audit({ userId: user.id, action: 'PASSWORD_CHANGE', entity: 'User', entityId: user.id })
     res.status(204).end()
   })
 

@@ -1,1 +1,107 @@
 @import 'tailwindcss';
+
+/*
+ * Identidade visual NúcleoPsi
+ * A escala "teal" do Tailwind é redefinida com a paleta da marca (verde-petróleo),
+ * então todas as telas existentes herdam o novo visual sem mudar suas classes.
+ */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-teal-50: #eef8f7;
+  --color-teal-100: #d5eeec;
+  --color-teal-200: #aedcd9;
+  --color-teal-300: #7ec4c2;
+  --color-teal-400: #4ea6a7;
+  --color-teal-500: #2f8a8d;
+  --color-teal-600: #247174;
+  --color-teal-700: #1f5b5f;
+  --color-teal-800: #1c494d;
+  --color-teal-900: #173c40;
+  --color-teal-950: #0c2427;
+
+  --color-sand-100: #fbf3e4;
+  --color-sand-300: #f1d9a8;
+  --color-sand-500: #e0b45c;
+
+  --color-canvas: #f4f7f7;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-slate-800);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Acessibilidade: tamanho do texto ---------- */
+html[data-font='lg'] {
+  font-size: 112.5%;
+}
+html[data-font='xl'] {
+  font-size: 125%;
+}
+
+/* ---------- Acessibilidade: foco visível ---------- */
+:focus-visible {
+  outline: 2px solid var(--color-teal-500);
+  outline-offset: 2px;
+}
+
+/* ---------- Acessibilidade: alto contraste ---------- */
+html[data-contrast='high'] {
+  --color-canvas: #ffffff;
+
+  --color-slate-50: #ffffff;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #64748b;
+  --color-slate-300: #334155;
+  --color-slate-400: #1e293b;
+  --color-slate-500: #0f172a;
+  --color-slate-600: #020617;
+  --color-slate-700: #000000;
+  --color-slate-800: #000000;
+
+  --color-teal-50: #e6f4f3;
+  --color-teal-600: #0f4a4d;
+  --color-teal-700: #0c3a3d;
+  --color-teal-800: #0a2f32;
+
+  --color-green-100: #dcfce7;
+  --color-green-800: #052e16;
+  --color-red-100: #fee2e2;
+  --color-red-600: #7f1d1d;
+  --color-red-700: #7f1d1d;
+  --color-red-800: #450a0a;
+  --color-blue-100: #dbeafe;
+  --color-blue-700: #172554;
+  --color-blue-800: #172554;
+  --color-yellow-100: #fef3c7;
+  --color-yellow-800: #3b2506;
+  --color-amber-700: #451a03;
+  --color-rose-700: #4c0519;
+  --color-cyan-700: #083344;
+}
+html[data-contrast='high'] :focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #ffffff;
+}
+html[data-contrast='high'] a {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

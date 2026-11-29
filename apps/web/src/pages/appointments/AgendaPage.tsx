@@ -145,7 +145,7 @@ export default function AgendaPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-slate-800">Agenda</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800">Agenda</h1>
         {canManageSchedule && <Button onClick={() => setEditing(null)}>Novo agendamento</Button>}
       </div>
       <div className="flex flex-wrap items-end gap-3">

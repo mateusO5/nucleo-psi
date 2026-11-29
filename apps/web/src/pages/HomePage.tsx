@@ -59,7 +59,7 @@ const activityIcons: Record<DashboardData['recentActivities'][number]['category'
 
 function StatCard({ label, value, icon, tone }: { label: string; value: number; icon: IconName; tone: string }) {
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-slate-600">{label}</p>
         <span className={`rounded-lg p-2 ${tone}`}><Icon name={icon} /></span>
@@ -163,7 +163,7 @@ function AdminDashboard() {
       </section>
 
       <section aria-label="Agenda e pendências" className="grid gap-4 lg:grid-cols-2">
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
+        <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-slate-800">Agenda de hoje</h2>
@@ -191,7 +191,7 @@ function AdminDashboard() {
           )}
         </article>
 
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
+        <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
           <div className="mb-4">
             <h2 className="text-lg font-semibold text-slate-800">Pendências administrativas</h2>
             <p className="text-sm text-slate-500">Itens que podem exigir atenção da equipe.</p>
@@ -214,7 +214,7 @@ function AdminDashboard() {
       </section>
 
       <section aria-label="Atividades recentes e acesso rápido" className="grid gap-4 lg:grid-cols-2">
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
+        <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-slate-800">Atividades recentes</h2>
             <Link to="/auditoria" className="shrink-0 text-sm font-medium text-teal-700 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500">Consultar auditoria completa</Link>
@@ -238,7 +238,7 @@ function AdminDashboard() {
           )}
         </article>
 
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
+        <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
           <div className="mb-4">
             <h2 className="text-lg font-semibold text-slate-800">Acesso rápido</h2>
             <p className="text-sm text-slate-500">Acesse os principais fluxos administrativos.</p>
@@ -272,7 +272,7 @@ function DashboardStatCard({ label, value, description, icon, tone }: {
   tone: string
 }) {
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-slate-600">{label}</p>
         <span className={`rounded-lg p-2 ${tone}`}><Icon name={icon} /></span>
@@ -292,7 +292,7 @@ function DashboardQuickLink({ to, title, description, icon }: {
   return (
     <Link
       to={to}
-      className="group flex min-h-24 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-teal-300 hover:bg-teal-50/50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+      className="group flex min-h-24 items-center gap-3 rounded-xl border border-slate-200 bg-white shadow-sm p-4 transition hover:border-teal-300 hover:bg-teal-50/50 focus:outline-none focus:ring-2 focus:ring-teal-500"
     >
       <span className="rounded-lg bg-teal-50 p-2 text-teal-700 transition group-hover:bg-white"><Icon name={icon} /></span>
       <span>
@@ -384,7 +384,7 @@ function PsychologistDashboard() {
       </section>
 
       <section aria-label="Agenda e confirmações" className="grid gap-4 lg:grid-cols-2">
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
+        <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-slate-800">Minha agenda de hoje</h2>
@@ -409,7 +409,7 @@ function PsychologistDashboard() {
           )}
         </article>
 
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
+        <article className="rounded-xl border border-slate-200 bg-white shadow-sm p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-slate-800">Aguardando minha confirmação</h2>
@@ -451,7 +451,7 @@ function PsychologistDashboard() {
           </div>
           <Link to="/agenda" className="shrink-0 text-sm font-medium text-teal-700 hover:text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500">Ver todos os próximos atendimentos</Link>
         </div>
-        <article className="rounded-xl border border-slate-200 bg-white px-5">
+        <article className="rounded-xl border border-slate-200 bg-white shadow-sm px-5">
           {data.upcomingAppointments.length ? (
             <ul className="divide-y divide-slate-100">
               {data.upcomingAppointments.map((appointment) => (
@@ -492,7 +492,7 @@ function PsychologistGreeting({ name }: { name: string }) {
   return (
     <div>
       <p className="text-sm font-medium text-teal-700">Painel profissional</p>
-      <h1 className="mt-1 text-2xl font-semibold text-slate-800">Olá, {name}!</h1>
+      <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-800">Olá, {name}!</h1>
       <p className="mt-1 text-sm text-slate-600">Acompanhe seus pacientes e organize sua rotina de atendimentos.</p>
       <p className="mt-2 text-sm text-slate-500">{today}</p>
     </div>
@@ -519,7 +519,7 @@ export default function HomePage() {
     <div className="space-y-6">
       <div>
         <p className="text-sm font-medium text-teal-700">Painel administrativo</p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-800">Olá, {user?.name}!</h1>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-800">Olá, {user?.name}!</h1>
       </div>
       {user?.role === 'ADMIN' && <AdminDashboard />}
     </div>

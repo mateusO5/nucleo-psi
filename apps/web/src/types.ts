@@ -163,3 +163,13 @@ export type PsychologistDashboardData = {
     patient: { name: string }
   }>
 }
+
+export type Reminder = {
+  id: number
+  startsAt: string
+  endsAt: string
+  patient: { name: string }
+  psychologist: { user: { name: string } }
+}
+
+export type RemindersResponse = { items: Reminder[]; today: number; tomorrow: number; total: number }

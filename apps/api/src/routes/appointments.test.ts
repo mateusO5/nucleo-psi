@@ -59,13 +59,13 @@ describe('/appointments', () => {
   })
 
   it('exige intervalo válido e limita consultas do psicólogo ao próprio calendário', async () => {
-    const missingRange = await request(app).get('/appointments').set('Cookie', as('PSICOLOGO'))
+    const missingRange = await request(app).get('/api/appointments').set('Cookie', as('PSICOLOGO'))
     expect(missingRange.status).toBe(400)
 
     prismaMock.appointment.findMany.mockResolvedValue([])
     prismaMock.appointment.count.mockResolvedValue(0)
     const res = await request(app)
-      .get('/appointments?from=2026-10-27T00:00:00.000Z&to=2026-10-28T00:00:00.000Z')
+      .get('/api/appointments?from=2026-10-27T00:00:00.000Z&to=2026-10-28T00:00:00.000Z')
       .set('Cookie', as('PSICOLOGO'))
     expect(res.status).toBe(200)
     expect(prismaMock.appointment.findMany.mock.calls[0][0].where).toMatchObject({
@@ -75,7 +75,7 @@ describe('/appointments', () => {
 
   it('cria agendamento auditado para paciente ativo e sem conflito', async () => {
     const res = await request(app)
-      .post('/appointments')
+      .post('/api/appointments')
       .set('Cookie', as('ATENDENTE'))
       .send({
         patientId: 30,
@@ -102,7 +102,7 @@ describe('/appointments', () => {
   it('rejeita horários sobrepostos e pacientes inativos', async () => {
     prismaMock.appointment.findFirst.mockResolvedValueOnce({ id: 19 })
     const conflict = await request(app)
-      .post('/appointments')
+      .post('/api/appointments')
       .set('Cookie', as('ADMIN'))
       .send({
         patientId: 30,
@@ -116,7 +116,7 @@ describe('/appointments', () => {
     prismaMock.appointment.findFirst.mockResolvedValue(null)
     prismaMock.patient.findUnique.mockResolvedValue({ id: 30, status: 'INATIVO', psychologistId: 10 })
     const inactive = await request(app)
-      .post('/appointments')
+      .post('/api/appointments')
       .set('Cookie', as('ADMIN'))
       .send({
         patientId: 30,
@@ -131,7 +131,7 @@ describe('/appointments', () => {
 
   it('impede psicólogo de criar agendamento e impede vínculo inconsistente', async () => {
     const denied = await request(app)
-      .post('/appointments')
+      .post('/api/appointments')
       .set('Cookie', as('PSICOLOGO'))
       .send({
         patientId: 30,
@@ -143,7 +143,7 @@ describe('/appointments', () => {
 
     prismaMock.patient.findUnique.mockResolvedValue({ id: 30, status: 'ATIVO', psychologistId: 11 })
     const mismatch = await request(app)
-      .post('/appointments')
+      .post('/api/appointments')
       .set('Cookie', as('ADMIN'))
       .send({
         patientId: 30,
@@ -157,14 +157,14 @@ describe('/appointments', () => {
 
   it('valida transições e permite confirmar apenas ao psicólogo responsável', async () => {
     const denied = await request(app)
-      .post('/appointments/20/status')
+      .post('/api/appointments/20/status')
       .set('Cookie', as('ADMIN'))
       .send({ status: 'CONFIRMADO' })
     expect(denied.status).toBe(403)
 
     prismaMock.appointment.findFirst.mockResolvedValue(baseAppointment)
     const confirmed = await request(app)
-      .post('/appointments/20/status')
+      .post('/api/appointments/20/status')
       .set('Cookie', as('PSICOLOGO'))
       .send({ status: 'CONFIRMADO' })
     expect(confirmed.status).toBe(200)
@@ -182,7 +182,7 @@ describe('/appointments', () => {
   it('não permite ao psicólogo alterar atendimentos de outro profissional', async () => {
     prismaMock.appointment.findFirst.mockResolvedValue(null)
     const response = await request(app)
-      .post('/appointments/99/status')
+      .post('/api/appointments/99/status')
       .set('Cookie', as('PSICOLOGO'))
       .send({ status: 'CONFIRMADO' })
 
@@ -196,7 +196,7 @@ describe('/appointments', () => {
   it('impede transições inválidas e permite registrar ausência de atendimento confirmado', async () => {
     prismaMock.appointment.findFirst.mockResolvedValue({ ...baseAppointment, status: 'AGENDADO' })
     const invalid = await request(app)
-      .post('/appointments/20/status')
+      .post('/api/appointments/20/status')
       .set('Cookie', as('PSICOLOGO'))
       .send({ status: 'REALIZADO' })
     expect(invalid.status).toBe(409)
@@ -204,7 +204,7 @@ describe('/appointments', () => {
 
     prismaMock.appointment.findFirst.mockResolvedValue({ ...baseAppointment, status: 'CONFIRMADO' })
     const absent = await request(app)
-      .post('/appointments/20/status')
+      .post('/api/appointments/20/status')
       .set('Cookie', as('PSICOLOGO'))
       .send({ status: 'FALTOU' })
     expect(absent.status).toBe(200)

@@ -65,8 +65,8 @@ describe('fase 4: psicólogos e pacientes', () => {
       prismaMock.psychologist.findMany.mockResolvedValue([])
       prismaMock.psychologist.count.mockResolvedValue(0)
 
-      expect((await request(app).get('/psychologists').set('Cookie', as('ATENDENTE'))).status).toBe(200)
-      expect((await request(app).get('/psychologists').set('Cookie', as('PSICOLOGO'))).status).toBe(403)
+      expect((await request(app).get('/api/psychologists').set('Cookie', as('ATENDENTE'))).status).toBe(200)
+      expect((await request(app).get('/api/psychologists').set('Cookie', as('PSICOLOGO'))).status).toBe(403)
     })
 
     it('cria usuário e perfil psicólogo em transação, sem expor hash', async () => {
@@ -79,7 +79,7 @@ describe('fase 4: psicólogos e pacientes', () => {
       }))
 
       const res = await request(app)
-        .post('/psychologists')
+        .post('/api/psychologists')
         .set('Cookie', as('ADMIN'))
         .send({
           name: 'Nova',
@@ -100,7 +100,7 @@ describe('fase 4: psicólogos e pacientes', () => {
 
     it('exibe somente o perfil próprio na rota /me', async () => {
       prismaMock.psychologist.findUnique.mockResolvedValue({ id: 10, userId: 2, crp: 'CRP 06/11111' })
-      const res = await request(app).get('/psychologists/me').set('Cookie', as('PSICOLOGO'))
+      const res = await request(app).get('/api/psychologists/me').set('Cookie', as('PSICOLOGO'))
       expect(res.status).toBe(200)
       expect(prismaMock.psychologist.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({ where: { userId: 2 } }),
@@ -112,7 +112,7 @@ describe('fase 4: psicólogos e pacientes', () => {
     it('filtra listagem do psicólogo pelo vínculo', async () => {
       prismaMock.patient.findMany.mockResolvedValue([])
       prismaMock.patient.count.mockResolvedValue(0)
-      const res = await request(app).get('/patients').set('Cookie', as('PSICOLOGO'))
+      const res = await request(app).get('/api/patients').set('Cookie', as('PSICOLOGO'))
 
       expect(res.status).toBe(200)
       expect(prismaMock.patient.findMany.mock.calls[0][0].where).toMatchObject({
@@ -125,7 +125,7 @@ describe('fase 4: psicólogos e pacientes', () => {
 
     it('esconde com 404 o paciente de outro psicólogo', async () => {
       prismaMock.patient.findFirst.mockResolvedValue(null)
-      const res = await request(app).get('/patients/55').set('Cookie', as('PSICOLOGO'))
+      const res = await request(app).get('/api/patients/55').set('Cookie', as('PSICOLOGO'))
 
       expect(res.status).toBe(404)
       expect(prismaMock.patient.findFirst.mock.calls[0][0].where).toMatchObject({
@@ -136,7 +136,7 @@ describe('fase 4: psicólogos e pacientes', () => {
 
     it('bloqueia criação de pacientes pelo psicólogo', async () => {
       const res = await request(app)
-        .post('/patients')
+        .post('/api/patients')
         .set('Cookie', as('PSICOLOGO'))
         .send({ name: 'Paciente', psychologistId: 10 })
       expect(res.status).toBe(403)
@@ -147,7 +147,7 @@ describe('fase 4: psicólogos e pacientes', () => {
       prismaMock.psychologist.findUnique.mockResolvedValue({ id: 10 })
       prismaMock.patient.create.mockResolvedValue({ id: 44, psychologistId: 10 })
       const res = await request(app)
-        .post('/patients')
+        .post('/api/patients')
         .set('Cookie', as('ATENDENTE'))
         .send({ name: 'Paciente', psychologistId: 10, birthDate: '2000-02-03' })
 

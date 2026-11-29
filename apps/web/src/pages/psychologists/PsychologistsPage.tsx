@@ -72,7 +72,7 @@ export default function PsychologistsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-slate-800">Psicólogos</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800">Psicólogos</h1>
         {user?.role === 'ADMIN' && <Button onClick={() => setEditing(null)}>Novo psicólogo</Button>}
       </div>
       <form onSubmit={submitSearch} className="flex items-end gap-3">

@@ -45,6 +45,6 @@ describe('AuditPage', () => {
     fireEvent.change(screen.getByLabelText('Ação'), { target: { value: 'login' } })
     fireEvent.change(screen.getByLabelText('Entidade'), { target: { value: 'User' } })
     fireEvent.click(screen.getByRole('button', { name: 'Filtrar' }))
-    await waitFor(() => expect(apiMock).toHaveBeenLastCalledWith('/audit?page=1&action=LOGIN&entity=User'))
+    await waitFor(() => expect(apiMock).toHaveBeenLastCalledWith('/audit-logs?page=1&action=LOGIN&entity=User'))
   })
 })

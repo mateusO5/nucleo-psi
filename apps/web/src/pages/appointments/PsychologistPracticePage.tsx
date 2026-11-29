@@ -74,7 +74,7 @@ export default function PsychologistPracticePage() {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-slate-800">Minha área</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-800">Minha área</h1>
             <p className="text-sm text-slate-500">Seus pacientes ativos, agenda e registros de atendimento.</p>
           </div>
           <Button variant="secondary" onClick={() => setReloadKey((key) => key + 1)}>Atualizar</Button>

@@ -52,7 +52,7 @@ export default function AuditPage() {
       page: String(page),
       ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
     })
-    api<AuditResponse>(`/audit?${params}`)
+    api<AuditResponse>(`/audit-logs?${params}`)
       .then((result) => {
         if (ignore) return
         setData(result)
@@ -84,7 +84,7 @@ export default function AuditPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold text-slate-800">Auditoria</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-800">Auditoria</h1>
       <form onSubmit={applyFilters} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Select
           label="Usuário"

@@ -35,7 +35,7 @@ export default function PsychologistProfilePage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-slate-800">Meu perfil</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800">Meu perfil</h1>
         <Button onClick={() => setEditing(true)}>Editar perfil</Button>
       </div>
       <dl className="grid gap-4 rounded-lg border border-slate-200 bg-white p-6 sm:grid-cols-2">

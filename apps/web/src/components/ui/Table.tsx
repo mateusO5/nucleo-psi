@@ -11,12 +11,12 @@ type Props<T> = {
 
 export function Table<T>({ columns, rows, getKey, emptyMessage = 'Nenhum registro encontrado' }: Props<T>) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
       <table className="w-full text-left text-sm">
-        <thead className="bg-slate-50 text-slate-600">
+        <thead className="bg-teal-50/60 text-xs uppercase tracking-wide text-slate-600">
           <tr>
             {columns.map((col) => (
-              <th key={col.header} className="px-4 py-3 font-medium">
+              <th key={col.header} className="px-4 py-3 font-semibold">
                 {col.header}
               </th>
             ))}
@@ -31,7 +31,7 @@ export function Table<T>({ columns, rows, getKey, emptyMessage = 'Nenhum registr
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={getKey(row)}>
+              <tr key={getKey(row)} className="transition hover:bg-slate-50">
                 {columns.map((col) => (
                   <td key={col.header} className="px-4 py-3">
                     {col.render(row)}

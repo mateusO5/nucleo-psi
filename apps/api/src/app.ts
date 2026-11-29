@@ -11,6 +11,7 @@ import { createAttendantDashboardRouter } from './routes/attendant-dashboard.js'
 import { createAuditRouter } from './routes/audit.js'
 import { createDashboardRouter } from './routes/dashboard.js'
 import { createPsychologistDashboardRouter } from './routes/psychologist-dashboard.js'
+import { createRemindersRouter } from './routes/reminders.js'
 import { createPatientsRouter } from './routes/patients.js'
 import { createPsychologistsRouter } from './routes/psychologists.js'
 import { createUsersRouter } from './routes/users.js'
@@ -28,15 +29,22 @@ export function createApp() {
     res.json({ status: 'ok' })
   })
 
-  app.use('/auth', createAuthRouter())
-  app.use('/appointments', createAppointmentsRouter())
-  app.use('/audit', createAuditRouter())
-  app.use('/attendant-dashboard', createAttendantDashboardRouter())
-  app.use('/users', createUsersRouter())
-  app.use('/psychologists', createPsychologistsRouter())
-  app.use('/patients', createPatientsRouter())
-  app.use('/dashboard', createDashboardRouter())
-  app.use('/psychologist-dashboard', createPsychologistDashboardRouter())
+  // Todas as rotas da API ficam sob o prefixo /api (ex.: POST /api/auth/login).
+  const api = express.Router()
+  api.get('/health', (_req, res) => {
+    res.json({ status: 'ok' })
+  })
+  api.use('/auth', createAuthRouter())
+  api.use('/appointments', createAppointmentsRouter())
+  api.use('/audit-logs', createAuditRouter())
+  api.use('/attendant-dashboard', createAttendantDashboardRouter())
+  api.use('/users', createUsersRouter())
+  api.use('/psychologists', createPsychologistsRouter())
+  api.use('/patients', createPatientsRouter())
+  api.use('/reminders', createRemindersRouter())
+  api.use('/dashboard', createDashboardRouter())
+  api.use('/psychologist-dashboard', createPsychologistDashboardRouter())
+  app.use('/api', api)
 
   app.use(notFoundHandler)
   app.use(errorHandler)
