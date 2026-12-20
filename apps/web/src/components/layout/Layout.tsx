@@ -8,6 +8,15 @@ import { Icon, type IconName } from '../ui/Icon'
 import { LogoMark } from '../ui/Logo'
 import { useToast } from '../ui/toast-context'
 import { AccessibilityMenu } from './AccessibilityMenu'
+import { isDemoModeEnabled } from '../../lib/api'
+import { restoreDemoInitialData } from '../../demo/reset'
+import {
+  DEMO_STORAGE_STATUS_EVENT,
+  hasDemoStorageWriteFailure,
+  type DemoStorageStatusDetail,
+} from '../../demo/store'
+import { Modal } from '../ui/Modal'
+import { Button } from '../ui/Button'
 
 type NavItem = { to: string; label: string; icon: IconName; roles?: Role[] }
 
@@ -32,10 +41,12 @@ function initials(name: string) {
 function SidebarContent({
   onNavigate,
   onLogout,
+  onRestoreDemo,
   pending,
 }: {
   onNavigate?: () => void
   onLogout: () => void
+  onRestoreDemo?: () => void
   pending: number
 }) {
   const { user } = useAuth()
@@ -88,6 +99,15 @@ function SidebarContent({
 
       <div className="space-y-2 border-t border-white/10 p-3">
         <AccessibilityMenu />
+        {isDemoModeEnabled() && onRestoreDemo && (
+          <button
+            type="button"
+            onClick={onRestoreDemo}
+            className="w-full rounded-lg border border-teal-600/60 px-3 py-2 text-left text-xs font-semibold text-teal-100 transition hover:bg-white/10"
+          >
+            Restaurar demonstração
+          </button>
+        )}
         <div className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2.5">
           <span
             aria-hidden="true"
@@ -119,6 +139,11 @@ export function Layout() {
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [pending, setPending] = useState(0)
+  const [restoreModalOpen, setRestoreModalOpen] = useState(false)
+  const [contentVersion, setContentVersion] = useState(0)
+  const [storageWarning, setStorageWarning] = useState(
+    () => isDemoModeEnabled() && hasDemoStorageWriteFailure(),
+  )
 
   async function handleLogout() {
     try {
@@ -128,10 +153,34 @@ export function Layout() {
     }
   }
 
+  function openRestoreConfirmation() {
+    setDrawerOpen(false)
+    setRestoreModalOpen(true)
+  }
+
+  function restoreDemo() {
+    restoreDemoInitialData()
+    setRestoreModalOpen(false)
+    setContentVersion((current) => current + 1)
+    toast('Dados da demonstração restaurados', 'success')
+  }
+
   // Fecha o menu no celular ao trocar de página ou ao pressionar Esc.
   useEffect(() => {
     setDrawerOpen(false)
   }, [location.pathname])
+
+  useEffect(() => {
+    if (!isDemoModeEnabled()) return
+
+    function updateStorageWarning(event: Event) {
+      const { writeFailed } = (event as CustomEvent<DemoStorageStatusDetail>).detail
+      setStorageWarning(writeFailed)
+    }
+
+    window.addEventListener(DEMO_STORAGE_STATUS_EVENT, updateStorageWarning)
+    return () => window.removeEventListener(DEMO_STORAGE_STATUS_EVENT, updateStorageWarning)
+  }, [])
 
   // Contador de atendimentos aguardando confirmação (lembretes). Atualiza ao navegar e ao confirmar.
   useEffect(() => {
@@ -164,6 +213,23 @@ export function Layout() {
 
   return (
     <div className="min-h-screen bg-canvas">
+      {isDemoModeEnabled() && storageWarning && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-14 left-3 z-[70] max-w-[calc(100vw-1.5rem)] rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 shadow-lg"
+        >
+          As alterações podem não ser preservadas após atualizar a página.
+        </div>
+      )}
+      {isDemoModeEnabled() && (
+        <div
+          role="status"
+          className="fixed bottom-3 left-3 z-[70] rounded-full border border-teal-700/20 bg-teal-950 px-3 py-1.5 text-xs font-semibold text-teal-50 shadow-lg"
+        >
+          Ambiente de demonstração — dados fictícios
+        </div>
+      )}
       <a
         href="#conteudo"
         className="sr-only z-[60] rounded-md bg-white px-4 py-2 text-sm font-medium text-teal-800 shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -189,7 +255,7 @@ export function Layout() {
 
       {/* Menu lateral fixo (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 lg:block">
-        <SidebarContent onLogout={handleLogout} pending={pending} />
+        <SidebarContent onLogout={handleLogout} onRestoreDemo={openRestoreConfirmation} pending={pending} />
       </aside>
 
       {/* Menu lateral deslizante (celular e tablet) */}
@@ -205,16 +271,41 @@ export function Layout() {
             >
               <Icon name="close" />
             </button>
-            <SidebarContent onNavigate={() => setDrawerOpen(false)} onLogout={handleLogout} pending={pending} />
+            <SidebarContent
+              onNavigate={() => setDrawerOpen(false)}
+              onLogout={handleLogout}
+              onRestoreDemo={openRestoreConfirmation}
+              pending={pending}
+            />
           </aside>
         </div>
       )}
 
       <main id="conteudo" tabIndex={-1} className="focus:outline-none lg:pl-64">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+        <div key={contentVersion} className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
           <Outlet />
         </div>
       </main>
+      {isDemoModeEnabled() && (
+        <Modal
+          title="Restaurar demonstração"
+          open={restoreModalOpen}
+          onClose={() => setRestoreModalOpen(false)}
+        >
+          <p className="text-sm leading-relaxed text-slate-600">
+            Todas as alterações feitas na demonstração serão perdidas e os dados fictícios iniciais serão restaurados.
+            O perfil conectado será preservado.
+          </p>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button variant="secondary" type="button" onClick={() => setRestoreModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button variant="danger" type="button" onClick={restoreDemo}>
+              Restaurar dados
+            </Button>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

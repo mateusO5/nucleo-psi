@@ -1,19 +1,23 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api'
+import { demoApi } from '../demo/api'
+import { ApiError } from './errors'
 
-export class ApiError extends Error {
-  status: number
-  code: string
+export { ApiError }
 
-  constructor(status: number, code: string, message: string) {
-    super(message)
-    this.status = status
-    this.code = code
-  }
+function apiUrl() {
+  return import.meta.env.VITE_API_URL ?? 'http://localhost:3333/api'
+}
+
+export function isDemoModeEnabled(value = import.meta.env.VITE_DEMO_MODE) {
+  return value?.trim().toLowerCase() === 'true'
 }
 
 // Cliente HTTP simples: envia o cookie de sessão e converte erros { code, message } em ApiError.
 export async function api<T = void>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  if (isDemoModeEnabled()) {
+    return demoApi<T>(path, options)
+  }
+
+  const res = await fetch(`${apiUrl()}${path}`, {
     method: options.method ?? 'GET',
     credentials: 'include',
     headers: options.body ? { 'Content-Type': 'application/json' } : undefined,

@@ -6,7 +6,8 @@ import { Button } from '../components/ui/Button'
 import { Icon, type IconName } from '../components/ui/Icon'
 import { Input } from '../components/ui/Input'
 import { LogoMark } from '../components/ui/Logo'
-import { ApiError } from '../lib/api'
+import { ApiError, isDemoModeEnabled } from '../lib/api'
+import { DEMO_PASSWORD } from '../demo/api'
 
 const highlights: { icon: IconName; title: string; text: string }[] = [
   { icon: 'shield', title: 'Acesso por perfil', text: 'Administrador, psicólogo e atendente veem só o que lhes cabe.' },
@@ -38,6 +39,21 @@ export default function LoginPage() {
       setSubmitting(false)
     }
   }
+
+  async function handleDemoLogin(email: string) {
+    setError('')
+    setSubmitting(true)
+    try {
+      await login(email, DEMO_PASSWORD)
+      navigate('/', { replace: true })
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Não foi possível entrar no modo demonstração')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const demoMode = isDemoModeEnabled()
 
   return (
     <div className="grid min-h-screen bg-canvas lg:grid-cols-[1.05fr_1fr]">
@@ -125,6 +141,40 @@ export default function LoginPage() {
           <Button type="submit" className="w-full py-2.5" disabled={submitting}>
             {submitting ? 'Entrando...' : 'Entrar'}
           </Button>
+          {demoMode && (
+            <div className="space-y-2 border-t border-slate-200 pt-4">
+              <p className="text-center text-xs font-medium text-slate-500">Acessar demonstração como</p>
+              <p className="text-center text-xs leading-relaxed text-slate-500">
+                Dados fictícios · alterações locais · senha: <strong>{DEMO_PASSWORD}</strong>
+              </p>
+              <div className="grid grid-cols-1 gap-2">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleDemoLogin('admin.demo@example.com')}
+                  className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-100 disabled:opacity-60"
+                >
+                  Administrador
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleDemoLogin('livia.psicologo@example.com')}
+                  className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-100 disabled:opacity-60"
+                >
+                  Psicólogo
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleDemoLogin('atendente.demo@example.com')}
+                  className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-100 disabled:opacity-60"
+                >
+                  Atendente
+                </button>
+              </div>
+            </div>
+          )}
         </form>
       </main>
     </div>

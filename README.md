@@ -18,6 +18,28 @@ Plataforma de gestão administrativa e de atendimentos para organizações de Ps
    - Com o SQL puro, rode também `npm run db:generate -w @nucleopsi/api` para gerar o cliente do Prisma.
 5. Inicie web e API: `npm run dev` (web em `http://localhost:5173`, API em `http://localhost:3333`)
 
+### Executar somente a demonstração frontend
+
+Na raiz do monorepo:
+
+```bash
+VITE_DEMO_MODE=true npm run dev:web
+```
+
+O modo DEMO não utiliza a API, o Prisma ou o MySQL. Os dados são fictícios e ficam no navegador no namespace
+`nucleopsi-demo:state`; a sessão DEMO usa `nucleopsi-demo:session`.
+
+A tela de login oferece acesso direto como Administrador, Psicólogo ou Atendente. A senha fictícia é `demo123`.
+Quando estiver conectado, use o botão **Restaurar demonstração** no menu para recuperar os dados iniciais.
+
+Para executar a aplicação com a API real:
+
+```bash
+VITE_DEMO_MODE=false npm run dev:web
+```
+
+Ausência de `VITE_DEMO_MODE` também mantém o modo real desativado.
+
 ### Variáveis de ambiente
 
 `apps/api/.env.example` documenta as variáveis obrigatórias:
@@ -93,6 +115,22 @@ Os testes automatizados verificam os fluxos HTTP da API com persistência simula
 | `npm run lint` | Oxlint |
 | `npm test` | Vitest nos dois apps |
 | `npm run db:migrate` / `db:seed` | Migrations e seed do banco |
+
+## Publicação frontend no Cloudflare Pages
+
+Para publicar somente a demonstração frontend:
+
+- Root directory: raiz do repositório.
+- Build command: `npm run build -w @nucleopsi/web`
+- Output directory: `apps/web/dist`
+- Variável: `VITE_DEMO_MODE=true`
+
+O Vite gera `apps/web/dist/index.html`. O frontend não importa módulos do backend nem exige MySQL ou API
+conectada quando o modo DEMO está ativo.
+
+Como o aplicativo usa `BrowserRouter`, as rotas internas precisam ser resolvidas pelo fallback SPA do
+Cloudflare Pages. A publicação não precisa criar `_redirects` quando o diretório não contém `404.html`.
+Não adicione `404.html` ao output, pois isso pode desativar o fallback automático.
 
 ## Qualidade
 

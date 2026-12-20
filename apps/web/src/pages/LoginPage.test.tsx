@@ -35,4 +35,15 @@ describe('LoginPage', () => {
     submit()
     expect((await screen.findByRole('alert')).textContent).toBe('E-mail ou senha inválidos')
   })
+
+  it('exibe os acessos fictícios somente no modo DEMO', async () => {
+    vi.stubEnv('VITE_DEMO_MODE', 'true')
+    const login = vi.fn().mockResolvedValue(undefined)
+    renderLogin(login)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Administrador' }))
+    await waitFor(() =>
+      expect(login).toHaveBeenCalledWith('admin.demo@example.com', 'demo123'),
+    )
+  })
 })
