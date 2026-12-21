@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../auth/auth-context'
 import { api } from '../../lib/api'
@@ -41,11 +41,13 @@ function initials(name: string) {
 function SidebarContent({
   onNavigate,
   onLogout,
+  logoutPending,
   onRestoreDemo,
   pending,
 }: {
   onNavigate?: () => void
   onLogout: () => void
+  logoutPending: boolean
   onRestoreDemo?: () => void
   pending: number
 }) {
@@ -123,7 +125,9 @@ function SidebarContent({
         <button
           type="button"
           onClick={onLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-teal-100 transition hover:bg-white/10 hover:text-white"
+          disabled={logoutPending}
+          aria-busy={logoutPending}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-teal-100 transition hover:bg-white/10 hover:text-white disabled:cursor-wait disabled:opacity-60"
         >
           <Icon name="logout" />
           Sair
@@ -138,17 +142,25 @@ export function Layout() {
   const toast = useToast()
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [logoutPending, setLogoutPending] = useState(false)
   const [pending, setPending] = useState(0)
   const [restoreModalOpen, setRestoreModalOpen] = useState(false)
   const [contentVersion, setContentVersion] = useState(0)
   const [storageWarning, setStorageWarning] = useState(
     () => isDemoModeEnabled() && hasDemoStorageWriteFailure(),
   )
+  const logoutInProgress = useRef(false)
 
   async function handleLogout() {
+    if (logoutInProgress.current) return
+    logoutInProgress.current = true
+    setLogoutPending(true)
+    setDrawerOpen(false)
     try {
       await logout()
     } catch {
+      logoutInProgress.current = false
+      setLogoutPending(false)
       toast('Não foi possível encerrar a sessão', 'error')
     }
   }
@@ -255,7 +267,12 @@ export function Layout() {
 
       {/* Menu lateral fixo (desktop) */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 lg:block">
-        <SidebarContent onLogout={handleLogout} onRestoreDemo={openRestoreConfirmation} pending={pending} />
+        <SidebarContent
+          onLogout={handleLogout}
+          logoutPending={logoutPending}
+          onRestoreDemo={openRestoreConfirmation}
+          pending={pending}
+        />
       </aside>
 
       {/* Menu lateral deslizante (celular e tablet) */}
@@ -274,6 +291,7 @@ export function Layout() {
             <SidebarContent
               onNavigate={() => setDrawerOpen(false)}
               onLogout={handleLogout}
+              logoutPending={logoutPending}
               onRestoreDemo={openRestoreConfirmation}
               pending={pending}
             />

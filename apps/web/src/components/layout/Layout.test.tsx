@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -31,13 +31,13 @@ describe('demo reset in Layout', () => {
     vi.restoreAllMocks()
   })
 
-  function renderLayout() {
+  function renderLayout(logout: () => Promise<void> = async () => {}) {
     return render(
       <AuthContext.Provider value={{
         user: { id: 3, name: 'Lívia Monteiro', email: 'livia.psicologo@example.com', role: 'PSICOLOGO' },
         loading: false,
         login: async () => {},
-        logout: async () => {},
+        logout,
       }}>
         <ToastProvider>
           <MemoryRouter initialEntries={['/']}>
@@ -89,6 +89,32 @@ describe('demo reset in Layout', () => {
     renderLayout()
 
     expect(screen.queryByRole('button', { name: 'Restaurar demonstração' })).toBeNull()
+  })
+
+  it('shows the logout action in the desktop sidebar and mobile menu', () => {
+    renderLayout()
+
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+
+    const mobileMenu = screen.getByRole('dialog', { name: 'Menu' })
+    expect(within(mobileMenu).getByRole('button', { name: 'Sair' })).toBeTruthy()
+  })
+
+  it('disables logout while it is in progress and ignores repeated clicks', async () => {
+    let finishLogout: (() => void) | undefined
+    const pendingLogout = new Promise<void>((resolve) => { finishLogout = resolve })
+    const logout = vi.fn(() => pendingLogout)
+    renderLayout(logout)
+
+    const button = screen.getByRole('button', { name: 'Sair' }) as HTMLButtonElement
+    fireEvent.click(button)
+    expect(button.disabled).toBe(true)
+    fireEvent.click(button)
+    expect(logout).toHaveBeenCalledTimes(1)
+
+    finishLogout?.()
+    await pendingLogout
   })
 
   it('shows one warning for failed writes and clears it after storage recovers', async () => {
